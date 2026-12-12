@@ -55,6 +55,13 @@ export function Lighting({ preset }: { preset: QualityPreset }) {
         color="#ffbf80"
         castShadow={preset.shadows}
       />
+      {/*
+        Bounce off the lit felt: the pendant puts a bright pool on the table, which in a real room
+        throws soft light back up onto the players' faces and hands. Without it the brow and the
+        table-facing side of each face fall into the lamp's shadow. Warm-green, low, unshadowed;
+        it lifts faces without flattening the night mood (the room beyond the table stays dark).
+      */}
+      <pointLight position={[0, 0.95, 0]} intensity={1.6} decay={2} distance={2.2} color="#e8d6a0" />
       {/* Soft bounce from the lamp lighting up the upper room */}
       <pointLight position={[0, 2.1, 0]} intensity={4.5} decay={1.6} distance={10} color="#ffb36b" />
       {/* Neon spill through the windows */}
