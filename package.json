@@ -12,8 +12,8 @@
     "dev:server": "npm run dev -w @jade/server",
     "build": "npm run typecheck && npm run build -w @jade/web && npm run build -w @jade/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

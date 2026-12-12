@@ -69,6 +69,36 @@ Notes:
 - The four-character review captures and the performance report are in
   [review/characters](review/characters/README.md).
 
+## Vitest drive-letter issue (root cause, Phase 03A.1)
+
+**Symptom.** Every file in the `packages` and `server` projects failed with "Vitest failed to find
+the current suite" (or "… the runner") and ran 0 tests. The `web` project passed. It came and went.
+
+**Root cause (reproduced deterministically).** On Windows, the failure depends only on how the
+drive letter of the working directory is spelled when Vitest starts:
+
+| Start Vitest from | `--project packages` | full `npm test` |
+| --- | --- | --- |
+| `d:\jaderoom` (lower-case, as the editor reports the workspace) | 7/7 files fail | 10 files fail, 86 passed / 4 skipped (the exact earlier signature) |
+| `D:\jaderoom` | 7/7 pass | 206 passed / 5 skipped |
+
+A probe test printed the paths inside a worker. The worker loaded Vitest from
+`d:\jaderoom\node_modules\vitest\…`, while the test file's `import 'vitest'` resolved to
+`file:///D:/jaderoom/node_modules/vitest/dist/index.js`. Node's ESM cache keys modules by URL, so
+the test file got a second Vitest instance with no runner attached.
+- A single file with `--no-file-parallelism` fails the same way. That rules out concurrency,
+  shared resources, lifecycle hooks and test order.
+- Only one Vitest install exists: `node_modules/vitest` 5.1.2, with no nested copies.
+- Why the `web` project is unaffected was **not** established. Its probe resolves `vitest` to the
+  same upper-case URL and passes.
+
+**Fix.** `npm test` and `npm run test:watch` run [scripts/vitest.mjs](../scripts/vitest.mjs). It
+starts Vitest from the repository root with an upper-case drive letter, passes every argument and
+the exit code through, and retries nothing.
+- After the fix: 5 consecutive full runs started from `d:\jaderoom` (2026-12-12) each gave 206
+  passed, 5 skipped, 0 failed.
+- Running `npx vitest` directly from a lower-case drive path can still fail. Use `npm test`.
+
 ## Rules compliance matrix
 
 Rule IDs come from [`ruleset.md`](ruleset.md). As §15 there says, a rule counts as implemented only
