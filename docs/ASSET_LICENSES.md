@@ -77,7 +77,10 @@ no third-party geometry or texture.
 monk-strap shoes by Mindfront (CC BY 4.0); from the MakeHuman community asset library. Modified for
 Jade Room."
 
-This credit still has to be shown in the game (credits screen or about page). That is not done yet.
+The game shows this credit on its **Credits and Licences** screen (top bar → Credits), together with
+each CC BY asset's author, the licence its file header states, its source page and the changes
+made. The data is in `apps/web/src/ui/credits.ts`. `apps/web/src/tests/credits.test.ts` fails if it
+drifts from the build provenance or from the credit line above.
 
 **CC BY version.** The Elvaerwyn assets say only "CC-BY" and give no version number. The asset
 library states no version either. The project owner should accept this as is, or confirm the version

@@ -14,6 +14,7 @@ export function TopBar({ subtitle }: { subtitle?: string }) {
   const s = useSettingsStore();
   const room = useNetStore((n) => n.room);
   const openRules = useUiStore((u) => u.setRulesOpen);
+  const openCredits = useUiStore((u) => u.setCreditsOpen);
   const qualities: QualityLevel[] = ['low', 'medium', 'high'];
   return (
     <header className="topbar">
@@ -37,6 +38,17 @@ export function TopBar({ subtitle }: { subtitle?: string }) {
             title="Rules and scoring reference"
           >
             Rules
+          </button>
+          <button
+            onClick={() => {
+              click();
+              openCredits(true);
+            }}
+            title="Credits and licences"
+            aria-haspopup="dialog"
+            data-testid="open-credits"
+          >
+            Credits
           </button>
         </div>
         <div className="group" role="group" aria-label="Camera">

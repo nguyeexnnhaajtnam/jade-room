@@ -9,6 +9,7 @@ import { PerfOverlay } from '../performance/PerfOverlay';
 import { useInteractionStore } from '../stores/interactionStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { ConnectionOverlay, RulesReference, Toasts, TopBar } from './common';
+import { CreditsScreen } from './CreditsScreen';
 import { GameHud } from './GameHud';
 import { Lobby } from './Lobby';
 import { Menu } from './Menu';
@@ -28,6 +29,7 @@ export function Hud() {
       } else if (e.key === 'Escape') {
         useInteractionStore.getState().clearSelection();
         useUiStore.getState().setRulesOpen(false);
+        useUiStore.getState().setCreditsOpen(false);
       } else if (e.key === 'F2') {
         e.preventDefault();
         useSettingsStore.getState().togglePerf();
@@ -48,6 +50,7 @@ export function Hud() {
       {room && inMatch && <div className="hint">Click a tile to select · click again or Discard · drag to look · scroll to zoom · T tactical · R reset</div>}
       <ConnectionOverlay />
       <RulesReference />
+      <CreditsScreen />
       <Toasts />
       {showPerf && <PerfOverlay />}
     </div>

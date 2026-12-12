@@ -304,6 +304,22 @@ table.faan tr.excluded { color: var(--ivory-dim); font-size: 11px; }
 .rules td { padding: 3px 6px; border-bottom: 1px solid rgba(239, 230, 207, 0.07); vertical-align: top; }
 .rules td.zh { font-family: var(--serif); color: var(--gold); width: 70px; }
 .rules td.faan { white-space: nowrap; width: 70px; }
+.credits h2 { font-family: var(--serif); color: var(--gold); margin: 0; font-size: 20px; }
+.credits h3 { color: var(--gold); font-size: 14px; margin: 18px 0 6px; }
+.credits table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.credits th { text-align: left; font-weight: 600; color: var(--ivory); padding: 4px 6px; border-bottom: 1px solid var(--gold-dim); }
+.credits td { padding: 5px 6px; border-bottom: 1px solid rgba(239, 230, 207, 0.1); vertical-align: top; }
+.credits a { color: var(--ivory); text-decoration: underline; text-underline-offset: 2px; }
+.credits a:focus-visible, .credits button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.credits .dim { color: rgba(239, 230, 207, 0.72); }
+.credits .credit-line { border-left: 2px solid var(--gold-dim); padding-left: 10px; }
+@media (max-width: 640px) {
+  .credits table, .credits tbody, .credits tr, .credits td { display: block; width: 100%; }
+  .credits thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .credits tr { border-bottom: 1px solid var(--gold-dim); padding: 6px 0; }
+  .credits td { border: none; padding: 2px 0; }
+  .credits td::before { content: attr(data-label) ': '; color: var(--gold); font-weight: 600; }
+}
 .toasts { position: absolute; top: 64px; right: 18px; display: flex; flex-direction: column; gap: 6px; z-index: 7; }
 .toast { padding: 8px 14px; font-size: 12px; background: rgba(10, 12, 12, 0.9); border-left: 3px solid var(--gold); max-width: 340px; }
 .toast.error { border-left-color: #e06b5a; }
