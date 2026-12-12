@@ -110,7 +110,7 @@ be marked complete without it.
 | # | Milestone | Status | Evidence |
 | --- | --- | --- | --- |
 | 1 | Representative character (Ah Kit) | ✅ superseded by 2 | `docs/review/ah_kit/` |
-| 2 | Four production characters | ⏸ awaiting owner approval | `docs/review/characters/README.md` (shots, performance, limitations); `characterAsset.test.ts` |
+| 2 | Four production characters | ⏸ visual review rejected (scores 42–62); quality pass done, awaiting a new visual review | `docs/review/characters_v2/README.md` (before/after, hands, limitations); `docs/review/characters/README.md` (first package); `characterAsset.test.ts` |
 | 3 | Environment (room GLB, baked lighting) | NOT STARTED | — |
 | 4 | Tile artwork | NOT STARTED | — |
 | 5 | HUD visual redesign | NOT STARTED | — |
@@ -255,3 +255,4 @@ Defects found and fixed during Phase 02 (beyond feature work):
 | --- | --- | --- | --- |
 | 1 | Representative character (Ah Kit) | ✅ superseded by 2 | Blender 5.3 + MPFB 2.0.18 pipeline (`tools/asset-pipeline/`); first review in `docs/review/ah_kit/` |
 | 2 | Full lineup: Ah Kit (revised), Uncle Wah, Madam Lin, Mr. Cheung | ⏸ awaiting approval | Shared `style.json` + per-character recipes; GLBs in `apps/web/public/assets/characters/`; review package, performance report and limitations in `docs/review/characters/`; licences in `docs/ASSET_LICENSES.md`. Environment, lighting, HUD and audio not started (out of scope until approval) |
+| 2a | Character quality pass after the rejected visual review (2026-12-13) | ⏸ awaiting a new visual review | Skin roughness/pore normal, resting expressions (CC0 face units), fold normal maps, Madam Lin set-in sleeves, hair swaps/tightening, Uncle Wah body and age, explicit hand poses with thumb opposition, per-character idle posture, neutral review studio. Review package `docs/review/characters_v2/`. Faces, hair cards, SSS and shoulder skinning still need better source assets or manual modelling |
