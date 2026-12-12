@@ -104,6 +104,11 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       // (Pose baking also clears hands from the table and tiles; see animation/contacts.ts.)
       restL: { target: [0.2, 0.8, 0.165], pole: [0.6, 0.4, -0.4], palm: 'down', yaw: -50, pitch: -4 },
       restR: { target: [-0.29, 0.8, 0.165], pole: [-0.7, 0.4, -0.4], palm: 'down', yaw: 45, pitch: -4 },
+      // Young and restless: shoulders slightly rounded over the table, looks around more, hands a
+      // little tense.
+      shoulders: -3,
+      idleLook: 1.6,
+      restHandFlex: 1.25,
     },
     // Built by tools/asset-pipeline (Blender + MPFB 2); see tools/asset-pipeline/README.md and
     // docs/ASSET_LICENSES.md. The cast is awaiting visual approval (Phase 03B).
@@ -111,12 +116,11 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
     // Calibrated from the GLB's own skeleton by tests/postureCalibration.test.ts (JADE_CALIBRATE=1):
     // thigh spacing, ankle height above the sole, and the seat height/offset that rests the body
     // on the cushion (<= 15 mm compression) with soles on the floor.
-    // Long, fully jointed fingers read as clawed at the placeholder's 12° per joint.
-    glbPosture: { hipsY: 0.54, hipsZ: 0, hipHalf: 0.106, height: 1.02, footZ: 0.443, fingerCurl: 8 },
+    glbPosture: { hipsY: 0.54, hipsZ: 0, hipHalf: 0.106, height: 1.02, footZ: 0.443 },
     asset: {
       status: 'production',
       source: 'tools/asset-pipeline recipe config/ah_kit.json: MakeHuman base mesh via MPFB 2.0.18, customised and baked in Blender 5.3',
-      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes, hair short02) + CC BY (Elvaerwyn shirt and trousers; Mindfront oxford shoes, CC BY 4.0)',
+      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes, hair short02; face units) + CC BY (Elvaerwyn shirt and trousers; Mindfront oxford shoes, CC BY 4.0)',
     },
   },
   {
@@ -149,19 +153,26 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       footZ: 0.42,
       height: 0.98,
       hipHalf: 0.095,
-      restL: { target: [0.2, 0.63, 0.25], pole: [0.6, 0.3, -0.3], palm: 'down', yaw: -10, pitch: 25 },
+      // Left hand on the thigh, well behind the table edge: the slab is only ~1 cm above his lap.
+      restL: { target: [0.2, 0.7, 0.09], pole: [0.6, 0.0, -0.3], palm: 'down', yaw: -10, pitch: 18 },
       restR: { target: [-0.15, 0.8, 0.17], pole: [-0.6, 0.4, -0.4], palm: 'down', yaw: 50, pitch: -4 },
+      // The regular: sits back, left hand loose on the thigh, rounded shoulders, head cocked.
+      restHandL: 'relaxed',
+      shoulders: -5,
+      headRoll: 4,
+      torsoYaw: 4,
+      idleLook: 0.7,
     },
     glbUrl: `${import.meta.env.BASE_URL}assets/characters/uncle_wah.glb`,
     // Calibrated from the GLB's own skeleton by tests/postureCalibration.test.ts (JADE_CALIBRATE=1):
     // thigh spacing, ankle height above the sole, and the seat height/offset that rests the body
     // on the cushion (<= 15 mm compression) with soles on the floor.
     // Short legs and heavy thighs: he sits forward on the seat so the thighs clear its front edge.
-    glbPosture: { hipsY: 0.615, hipsZ: 0.06, hipHalf: 0.104, height: 0.918, footZ: 0.407, fingerCurl: 8 },
+    glbPosture: { hipsY: 0.645, hipsZ: 0.04, hipHalf: 0.104, height: 0.919, footZ: 0.389 },
     asset: {
       status: 'production',
       source: 'tools/asset-pipeline recipe config/uncle_wah.json: MakeHuman base mesh via MPFB 2.0.18, customised and baked in Blender 5.3',
-      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes, hair short04; MRT wool trousers and cloth shoes) + CC BY 4.0 (Mindfront knitted sweater)',
+      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes, hair short04; MRT wool trousers and cloth shoes; face units) + CC BY 4.0 (Mindfront knitted sweater)',
     },
   },
   {
@@ -196,16 +207,21 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hipHalf: 0.085,
       restL: { target: [0.11, 0.8, 0.175], pole: [0.6, 0.2, -0.4], palm: 'down', yaw: -55, pitch: -4 },
       restR: { target: [-0.12, 0.8, 0.175], pole: [-0.6, 0.2, -0.4], palm: 'down', yaw: 55, pitch: -4 },
+      // Poised: shoulders back and down, long neck, a slight head tilt, hands soft.
+      shoulders: 5,
+      headRoll: -3,
+      restHandFlex: 0.8,
+      idleLook: 0.8,
     },
     glbUrl: `${import.meta.env.BASE_URL}assets/characters/madam_lin.glb`,
     // Calibrated from the GLB's own skeleton by tests/postureCalibration.test.ts (JADE_CALIBRATE=1):
     // thigh spacing, ankle height above the sole, and the seat height/offset that rests the body
     // on the cushion (<= 15 mm compression) with soles on the floor.
-    glbPosture: { hipsY: 0.59, hipsZ: 0.02, hipHalf: 0.09, height: 0.854, footZ: 0.385, fingerCurl: 8 },
+    glbPosture: { hipsY: 0.59, hipsZ: 0.02, hipHalf: 0.09, height: 0.854, footZ: 0.385 },
     asset: {
       status: 'production',
-      source: 'tools/asset-pipeline recipe config/madam_lin.json: MakeHuman base mesh via MPFB 2.0.18; cheongsam and jade bangle generated by the pipeline (garments.py); baked in Blender 5.3',
-      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes; MRT ballet flats) + CC BY (Elvaerwyn 50s updo hair) + project source (generated cheongsam, bangle)',
+      source: 'tools/asset-pipeline recipe config/madam_lin.json: MakeHuman base mesh via MPFB 2.0.18; cheongsam (with set-in sleeves) and jade bangle generated by the pipeline (garments.py); baked in Blender 5.3',
+      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes; MRT ballet flats; face units) + CC BY (Elvaerwyn 50s updo hair) + project source (generated cheongsam, bangle)',
     },
   },
   {
@@ -240,16 +256,20 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hipHalf: 0.095,
       restL: { target: [0.12, 0.8, 0.175], pole: [0.6, 0.3, -0.4], palm: 'down', yaw: -55, pitch: -4 },
       restR: { target: [-0.12, 0.8, 0.175], pole: [-0.6, 0.3, -0.4], palm: 'down', yaw: 55, pitch: -4 },
+      // The boss: square, open shoulders, chest turned a touch to his right, head still.
+      shoulders: 3,
+      torsoYaw: -4,
+      idleLook: 0.5,
     },
     glbUrl: `${import.meta.env.BASE_URL}assets/characters/mr_cheung.glb`,
     // Calibrated from the GLB's own skeleton by tests/postureCalibration.test.ts (JADE_CALIBRATE=1):
     // thigh spacing, ankle height above the sole, and the seat height/offset that rests the body
     // on the cushion (<= 15 mm compression) with soles on the floor.
-    glbPosture: { hipsY: 0.575, hipsZ: 0, hipHalf: 0.113, height: 1.042, footZ: 0.479, fingerCurl: 8 },
+    glbPosture: { hipsY: 0.575, hipsZ: 0, hipHalf: 0.113, height: 1.042, footZ: 0.479 },
     asset: {
       status: 'production',
       source: 'tools/asset-pipeline recipe config/mr_cheung.json: MakeHuman base mesh via MPFB 2.0.18, customised and baked in Blender 5.3',
-      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes, elegant suit) + CC BY (Elvaerwyn grump hair; Mindfront monk-strap shoes, CC BY 4.0)',
+      license: 'CC0 (MakeHuman base, skin, eyes, brows, lashes, hair short01, elegant suit; face units) + CC BY 4.0 (Mindfront monk-strap shoes)',
     },
   },
 ];

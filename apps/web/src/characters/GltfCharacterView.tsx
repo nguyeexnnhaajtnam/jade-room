@@ -16,6 +16,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { glbClips } from './clipCache';
+import { prepareCharacterMaterial } from './materialSetup';
 import { CharacterAnimator } from '../animation/CharacterAnimator';
 import { ANIMATION_NAMES, type AnimationName } from '../animation/clipNames';
 import type { CharacterDefinition } from './definitions';
@@ -48,7 +49,9 @@ export function GltfCharacterView({ def, url }: { def: CharacterDefinition; url:
         mesh.frustumCulled = false;
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         mesh.material = Array.isArray(mesh.material) ? mats.map((m) => m.clone()) : mats[0]!.clone();
-        materials.push(...(Array.isArray(mesh.material) ? mesh.material : [mesh.material]));
+        const own = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        own.forEach(prepareCharacterMaterial);
+        materials.push(...own);
       }
     });
     const { rig, bones: found, skinned, missing } = rigFromScene(root);

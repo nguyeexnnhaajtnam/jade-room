@@ -268,6 +268,7 @@ def build_look(obj, look: dict) -> bpy.types.Material:
             alpha = mul.outputs[0]
         nt.links.new(alpha, bsdf.inputs["Alpha"])
     nrm_src = _source_image(obj, prefer_normal=True)
+    normal_out = None
     if look.get("useNormalMap", True) and nrm_src is not None:
         nt_tex = nt.nodes.new("ShaderNodeTexImage")
         nt_tex.image = nrm_src
@@ -276,16 +277,100 @@ def build_look(obj, look: dict) -> bpy.types.Material:
         nm = nt.nodes.new("ShaderNodeNormalMap")
         nm.uv_map = "UVMap"
         nt.links.new(nt_tex.outputs["Color"], nm.inputs["Color"])
-        nt.links.new(nm.outputs[0], bsdf.inputs["Normal"])
+        normal_out = nm.outputs[0]
     elif look.get("bump"):
         nz = nt.nodes.new("ShaderNodeTexNoise")
         nz.inputs["Scale"].default_value = look["bump"].get("scale", 200)
+        if look["bump"].get("detail") is not None:
+            nz.inputs["Detail"].default_value = look["bump"]["detail"]
         bump = nt.nodes.new("ShaderNodeBump")
         bump.inputs["Strength"].default_value = look["bump"].get("strength", 0.1)
+        if look["bump"].get("distance") is not None:
+            bump.inputs["Distance"].default_value = look["bump"]["distance"]
         nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
-        nt.links.new(bump.outputs[0], bsdf.inputs["Normal"])
+        normal_out = bump.outputs[0]
+    for fold in look.get("folds", []):
+        normal_out = _fold_bump(nt, fold, normal_out)
+    if normal_out is not None:
+        nt.links.new(normal_out, bsdf.inputs["Normal"])
     mat["alpha_source"] = bool(alpha is not None and look.get("alphaCutout"))
     return mat
+
+
+def _fold_bump(nt, fold: dict, normal_in):
+    """Fabric creases as baked normal detail, in a band of the rest-pose body (object space,
+    metres; Blender Z up, the character faces -Y). A distorted wave texture gives irregular
+    soft ridges running across the band ("axis": the direction the creases run along is
+    perpendicular to it). Masks: the band in Z (smooth edges), optionally only the front or the
+    back half, and optionally only where |x| is above or below a limit (side seams, the lap).
+    Geometry is unchanged: this shades the folds a garment of this cut would show; it cannot add
+    silhouette folds."""
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(coord.outputs["Object"], sep.inputs[0])
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = fold.get("axis", "Z").upper()
+    wave.wave_profile = "SIN"
+    wave.inputs["Scale"].default_value = fold.get("frequency", 30.0)
+    wave.inputs["Distortion"].default_value = fold.get("distortion", 6.0)
+    wave.inputs["Detail"].default_value = 2.0
+    wave.inputs["Detail Scale"].default_value = 1.5
+    nt.links.new(coord.outputs["Object"], wave.inputs["Vector"])
+
+    def smooth_band(value, lo, hi, soft):
+        up = nt.nodes.new("ShaderNodeMapRange")
+        up.interpolation_type = "SMOOTHSTEP"
+        up.inputs["From Min"].default_value = lo - soft
+        up.inputs["From Max"].default_value = lo + soft
+        nt.links.new(value, up.inputs["Value"])
+        down = nt.nodes.new("ShaderNodeMapRange")
+        down.interpolation_type = "SMOOTHSTEP"
+        down.inputs["From Min"].default_value = hi + soft
+        down.inputs["From Max"].default_value = hi - soft
+        nt.links.new(value, down.inputs["Value"])
+        m = nt.nodes.new("ShaderNodeMath")
+        m.operation = "MULTIPLY"
+        nt.links.new(up.outputs[0], m.inputs[0])
+        nt.links.new(down.outputs[0], m.inputs[1])
+        return m.outputs[0]
+
+    z0, z1 = fold["z"]
+    mask = smooth_band(sep.outputs["Z"], z0, z1, fold.get("soft", 0.03))
+    side = fold.get("side")
+    if side in ("front", "back"):
+        f = nt.nodes.new("ShaderNodeMapRange")
+        f.interpolation_type = "SMOOTHSTEP"
+        # front is -Y
+        f.inputs["From Min"].default_value = 0.02 if side == "front" else -0.02
+        f.inputs["From Max"].default_value = -0.04 if side == "front" else 0.04
+        nt.links.new(sep.outputs["Y"], f.inputs["Value"])
+        m = nt.nodes.new("ShaderNodeMath")
+        m.operation = "MULTIPLY"
+        nt.links.new(mask, m.inputs[0])
+        nt.links.new(f.outputs[0], m.inputs[1])
+        mask = m.outputs[0]
+    if fold.get("absX"):
+        lo, hi = fold["absX"]
+        ax = nt.nodes.new("ShaderNodeMath")
+        ax.operation = "ABSOLUTE"
+        nt.links.new(sep.outputs["X"], ax.inputs[0])
+        m = nt.nodes.new("ShaderNodeMath")
+        m.operation = "MULTIPLY"
+        nt.links.new(mask, m.inputs[0])
+        nt.links.new(smooth_band(ax.outputs[0], lo, hi, 0.02), m.inputs[1])
+        mask = m.outputs[0]
+    h = nt.nodes.new("ShaderNodeMath")
+    h.operation = "MULTIPLY"
+    nt.links.new(wave.outputs["Fac"], h.inputs[0])
+    nt.links.new(mask, h.inputs[1])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = fold.get("strength", 0.3)
+    bump.inputs["Distance"].default_value = fold.get("depth", 0.004)
+    nt.links.new(h.outputs[0], bump.inputs["Height"])
+    if normal_in is not None:
+        nt.links.new(normal_in, bump.inputs["Normal"])
+    return bump.outputs[0]
 
 
 # ---------------------------------------------------------------- atlas + bake
@@ -401,7 +486,8 @@ def run(recipe: dict, rig, out: Path) -> dict:
             albedo.pixels.foreach_set(c)
         normal = None
         if group.get("normal"):
-            normal = _new_image(f"{recipe['id']}_{gname}_normal", size, (0.5, 0.5, 1.0, 1), non_color=True)
+            # "normalSize": a smaller normal atlas where only broad surface detail is baked (skin)
+            normal = _new_image(f"{recipe['id']}_{gname}_normal", group.get("normalSize", size), (0.5, 0.5, 1.0, 1), non_color=True)
             _bake(objs, normal, "NORMAL")
         # ORM: R occlusion (baked into albedo already -> 1), G roughness, B metalness 0
         r = np.empty(size * size * 4, dtype=np.float32)

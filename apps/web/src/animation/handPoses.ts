@@ -89,7 +89,8 @@ export const HAND_POSES: Readonly<Record<HandPoseName, HandPose>> = {
   },
   /** Letting go: fingers open and lift off, thumb opens. */
   release: {
-    thumb: d([22, 6, 6], 2, 30),
+    // Thumb opens sideways (in the palm plane), not down under the palm: it must clear the wall.
+    thumb: d([8, 6, 6], 10, 20),
     index: d([8, 10, 6], 6),
     middle: d([10, 12, 8], 1),
     ring: d([14, 16, 10], -4),

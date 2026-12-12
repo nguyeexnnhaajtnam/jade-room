@@ -57,7 +57,7 @@
       "type": "cheongsam",
       "name": "cheongsam",
       "hemAboveKnee": 0.03,
-      "ease": 0.007,
+      "ease": 0.006,
       "segments": 64,
       "ringSpacing": 0.015,
       "collarHeight": 0.042,
@@ -82,7 +82,15 @@
         "pipingWidth": 0.004
       },
       "underarmDrop": 0.13,
-      "capBelowShoulder": 0.045
+      "capBelowShoulder": 0.012,
+      "capBlend": 0.03,
+      "sleeves": {
+        "belowArmpit": 0.05,
+        "ease": 0.007,
+        "flare": 0.008,
+        "segments": 32,
+        "ringSpacing": 0.01
+      }
     },
     {
       "type": "bangle",
@@ -124,7 +132,9 @@
             0.125
           ]
         }
-      }
+      },
+      "normal": true,
+      "normalSize": 1024
     }
   },
   "looks": {
@@ -156,7 +166,7 @@
         0.3,
         0.18
       ],
-      "roughness": 0.5
+      "roughness": 0.62
     },
     "brows": {
       "hsv": [
@@ -177,15 +187,59 @@
           0.6
         ]
       },
-      "roughness": 0.42,
+      "roughness": 0.6,
       "roughnessNoise": {
         "scale": 60,
-        "amount": 0.06
+        "amount": 0.05
       },
-      "bump": {
-        "scale": 600,
-        "strength": 0.03
-      }
+      "folds": [
+        {
+          "z": [
+            0.84,
+            0.98
+          ],
+          "frequency": 38,
+          "distortion": 6,
+          "strength": 0.35,
+          "side": "front"
+        },
+        {
+          "z": [
+            0.86,
+            0.97
+          ],
+          "frequency": 30,
+          "distortion": 5,
+          "strength": 0.25,
+          "side": "back"
+        },
+        {
+          "z": [
+            1.0,
+            1.1
+          ],
+          "absX": [
+            0.07,
+            0.16
+          ],
+          "frequency": 45,
+          "distortion": 8,
+          "strength": 0.25
+        },
+        {
+          "z": [
+            1.15,
+            1.27
+          ],
+          "absX": [
+            0.11,
+            0.22
+          ],
+          "frequency": 55,
+          "distortion": 6,
+          "strength": 0.25
+        }
+      ]
     },
     "shoes": {
       "hsv": [
@@ -210,5 +264,19 @@
   },
   "decimate": {
     "cloth:toigo_ballet_flats": 0.25
+  },
+  "groupsShading": {
+    "cloth": {
+      "specular": 0.3
+    }
+  },
+  "expression": {
+    "mouthSmileLeft": 0.12,
+    "mouthSmileRight": 0.12,
+    "cheekSquintLeft": 0.08,
+    "cheekSquintRight": 0.08,
+    "eyeBlinkLeft": 0.12,
+    "eyeBlinkRight": 0.12,
+    "browInnerUp": 0.05
   }
 }

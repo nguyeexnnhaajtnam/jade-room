@@ -127,6 +127,111 @@
     "licenseStatus": "consistent"
   },
   {
+    "role": "expression",
+    "asset": "mouthSmileLeft",
+    "weight": 0.12,
+    "file": "targets/faceunits/mouthSmileLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthSmileLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthSmileRight",
+    "weight": 0.12,
+    "file": "targets/faceunits/mouthSmileRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthSmileRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "cheekSquintLeft",
+    "weight": 0.08,
+    "file": "targets/faceunits/cheekSquintLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "cheekSquintLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "cheekSquintRight",
+    "weight": 0.08,
+    "file": "targets/faceunits/cheekSquintRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "cheekSquintRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeBlinkLeft",
+    "weight": 0.12,
+    "file": "targets/faceunits/eyeBlinkLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeBlinkLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeBlinkRight",
+    "weight": 0.12,
+    "file": "targets/faceunits/eyeBlinkRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeBlinkRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "browInnerUp",
+    "weight": 0.05,
+    "file": "targets/faceunits/browInnerUp.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "browInnerUp",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
     "role": "generated",
     "asset": "cheongsam",
     "type": "cheongsam",

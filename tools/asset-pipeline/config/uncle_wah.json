@@ -7,7 +7,7 @@
     "gender": 1,
     "age": 0.8,
     "muscle": 0.4,
-    "weight": 0.72,
+    "weight": 0.64,
     "height": 0.36,
     "proportions": 0.55,
     "cupsize": 0.5,
@@ -45,9 +45,11 @@
     "r-ear-scale-incr": 0.15,
     "eyebrows-angle-down": 0.15,
     "forehead-scale-vert-incr": 0.15,
-    "stomach-pregnant-incr": 0.35,
+    "stomach-pregnant-incr": 0.15,
     "measure-waist-circ-incr": 0.2,
-    "torso-scale-depth-incr": 0.1
+    "torso-scale-depth-incr": 0.1,
+    "stomach-tone-decr": 0.2,
+    "head-age-incr": 0.5
   },
   "assets": {
     "skin": "old_asian_male",
@@ -131,17 +133,17 @@
       "roughness": 0.6,
       "thin": {
         "depth": 0.08,
-        "amount": 0.45,
-        "frontBias": 0.4
+        "amount": 0.5,
+        "frontBias": 0.5
       }
     },
     "brows": {
       "hsv": [
         0.5,
         0.0,
-        0.25
+        0.42
       ],
-      "alphaGain": 2.2
+      "alphaGain": 1.5
     },
     "sweater": {
       "detailOnly": true,
@@ -152,7 +154,7 @@
       ],
       "detailLow": 0.05,
       "detailHigh": 0.6,
-      "detailStrength": 0.35,
+      "detailStrength": 0.15,
       "ao": {
         "distance": 0.08,
         "strength": 0.45
@@ -162,9 +164,9 @@
     "trousers": {
       "detailOnly": true,
       "color": [
-        0.2,
-        0.195,
-        0.19
+        0.16,
+        0.15,
+        0.13
       ],
       "detailLow": 0.05,
       "detailHigh": 0.6,
@@ -180,7 +182,28 @@
       "bump": {
         "scale": 400,
         "strength": 0.05
-      }
+      },
+      "folds": [
+        {
+          "z": [
+            0.42,
+            0.55
+          ],
+          "frequency": 30,
+          "distortion": 6,
+          "strength": 0.35
+        },
+        {
+          "z": [
+            0.8,
+            0.92
+          ],
+          "side": "front",
+          "frequency": 26,
+          "distortion": 6,
+          "strength": 0.3
+        }
+      ]
     },
     "shoes": {
       "hsv": [
@@ -193,6 +216,21 @@
         "distance": 0.03,
         "strength": 0.3
       }
+    }
+  },
+  "expression": {
+    "mouthSmileLeft": 0.15,
+    "cheekSquintLeft": 0.1,
+    "eyeSquintLeft": 0.1,
+    "eyeSquintRight": 0.08,
+    "eyeBlinkLeft": 0.15,
+    "eyeBlinkRight": 0.15,
+    "browDownRight": 0.08
+  },
+  "garments": {
+    "tightenHair": {
+      "fraction": 0.25,
+      "clearance": 0.006
     }
   }
 }

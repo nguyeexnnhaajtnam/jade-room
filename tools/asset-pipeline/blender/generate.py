@@ -42,6 +42,28 @@ def build(recipe: dict, overrides: dict | None = None):
         TargetService.load_target(human, path, weight=float(weight), name=name)
     jr.log("targets loaded", count=len(r.get("targets", {})))
 
+    # Resting expression: ARKit face units (faceunits01 pack, CC0, Mika Suominen) at low weights,
+    # loaded before hair, brows and lashes are fitted so those follow the face. Baked with the
+    # other targets in the rig step; the runtime has no blend shapes.
+    expression_prov = []
+    for name, weight in r.get("expression", {}).items():
+        path = next((root / "targets" / "faceunits" / f"{name}.target" for root in jr.mpfb_data_roots() if (root / "targets" / "faceunits" / f"{name}.target").is_file()), None)
+        if path is None:
+            raise FileNotFoundError(f"face unit {name} not found")
+        TargetService.load_target(human, str(path), weight=float(weight), name=f"expr_{name}")
+        meta = {}
+        for root in jr.mpfb_data_roots():
+            pj = root / "packs" / "faceunits01.json"
+            if pj.is_file():
+                meta = json.loads(pj.read_text(encoding="utf-8")).get(name, {})
+        expression_prov.append({
+            "role": "expression", "asset": name, "weight": float(weight), "file": f"targets/faceunits/{name}.target",
+            "header": {}, "pack": {"pack": "faceunits01", "entry": name, "author": meta.get("author", ""), "license": meta.get("license", ""), "source": meta.get("source", "")},
+            "licenseStatus": "consistent" if meta.get("license") == "CC0" else "unknown",
+        })
+    if expression_prov:
+        jr.log("expression loaded", units=len(expression_prov))
+
     rig = HumanService.add_builtin_rig(human, r["rig"])
     rig.name = r["id"] + "_rig"
 
@@ -67,6 +89,8 @@ def build(recipe: dict, overrides: dict | None = None):
         obj = HumanService.add_mhclo_asset(str(p), human, asset_type="Clothes", subdiv_levels=0, material_type="MAKESKIN")
         obj.name = f"{r['id']}_cloth_{name}"
         provenance.append({"role": "clothes", **jr.asset_provenance(p)})
+
+    provenance.extend(expression_prov)
 
     # Garments the pipeline generates itself (garments.make_*): project-authored, no third-party input.
     for gen in r.get("generated", []):

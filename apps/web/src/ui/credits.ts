@@ -79,16 +79,6 @@ export const ATTRIBUTED_ASSETS: readonly AttributedAsset[] = [
     changes: 'Fitted to the character; recoloured and baked into a new texture atlas.',
   },
   {
-    asset: 'elvs_grump_hair',
-    what: '"Grump" hairstyle',
-    author: 'Elvaerwyn',
-    licenceAsStated: 'CC-BY',
-    licence: CC_BY_UNVERSIONED,
-    source: 'http://www.makehumancommunity.org/node/2796',
-    usedFor: 'Mr. Cheung',
-    changes: 'Fitted to the character and decimated; recoloured and baked into a new texture atlas.',
-  },
-  {
     asset: 'mindfront_shoes_monk_strap_male',
     what: 'Monk-strap shoes',
     author: 'Mindfront (Sweden)',
@@ -103,8 +93,13 @@ export const ATTRIBUTED_ASSETS: readonly AttributedAsset[] = [
 /** CC0 assets: no attribution required, credited anyway. */
 export const CC0_ASSETS: readonly { readonly what: string; readonly author: string; readonly source: string }[] = [
   {
-    what: 'Base body, shape targets, game rig, skins, eyes, eyebrows, eyelashes, short02/short04 hair and the elegant suit',
+    what: 'Base body, shape targets, game rig, skins, eyes, eyebrows, eyelashes, short01/short02/short04 hair and the elegant suit',
     author: 'MakeHuman team / Data Collection AB (MakeHuman system assets, via MPFB 2)',
+    source: 'http://www.makehumancommunity.org',
+  },
+  {
+    what: 'ARKit face units (faceunits01 pack), used at low weights for each character\'s resting expression',
+    author: 'Mika Suominen',
     source: 'http://www.makehumancommunity.org',
   },
   {
@@ -128,5 +123,5 @@ export const SOFTWARE: readonly { readonly name: string; readonly licence: strin
 
 /** The CC BY credit line, as required by the licences above. Mirrors docs/ASSET_LICENSES.md. */
 export const CREDIT_LINE =
-  'Shirt, trousers and the grump and 50s updo hairstyles by Elvaerwyn; knitted sweater, oxford and monk-strap shoes by Mindfront (CC BY 4.0); ' +
+  'Shirt, trousers and the 50s updo hairstyle by Elvaerwyn; knitted sweater, oxford and monk-strap shoes by Mindfront (CC BY 4.0); ' +
   'from the MakeHuman community asset library. Modified for Jade Room.';

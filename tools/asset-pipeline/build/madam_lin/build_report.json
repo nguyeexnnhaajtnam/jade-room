@@ -28,10 +28,10 @@
     },
     "generated": {
       "cheongsam": {
-        "verts": 3776,
-        "tris": 7424,
+        "verts": 5056,
+        "tris": 9856,
         "rings": 57,
-        "capZ": 1.149,
+        "capZ": 1.182,
         "hemZ": 0.476,
         "collarTopZ": 1.311,
         "bones": [
@@ -57,16 +57,16 @@
       }
     },
     "fitted": {
-      "madam_lin_cloth_cheongsam": 541,
+      "madam_lin_cloth_cheongsam": 1211,
       "madam_lin_cloth_toigo_ballet_flats": 2432
     },
-    "coveredVerts": 4336,
-    "visibleKept": 1182,
-    "hiddenVertsDeleted": 9039,
+    "coveredVerts": 3962,
+    "visibleKept": 1089,
+    "hiddenVertsDeleted": 8920,
     "decimated": {
       "madam_lin_cloth_toigo_ballet_flats": [
         8960,
-        2240
+        2239
       ]
     },
     "rename": {
@@ -79,12 +79,13 @@
   "materials": {
     "skin": {
       "object": "madam_lin_skin",
-      "tris": 20510,
+      "tris": 20686,
       "size": 2048,
       "alpha": false,
       "files": {
         "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\skin_albedo.png",
-        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\skin_orm.png"
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\skin_orm.png",
+        "normal": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\skin_normal.png"
       }
     },
     "hair": {
@@ -99,24 +100,25 @@
     },
     "cloth": {
       "object": "madam_lin_cloth",
-      "tris": 10176,
+      "tris": 12607,
       "size": 2048,
       "alpha": false,
       "files": {
         "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\cloth_albedo.png",
-        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\cloth_orm.png"
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\cloth_orm.png",
+        "normal": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\cloth_normal.png"
       }
     }
   },
   "export": {
     "glb": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\madam_lin_raw.glb",
-    "bytes": 8184848,
+    "bytes": 9842128,
     "meshes": {
-      "madam_lin_cloth": 10176,
+      "madam_lin_cloth": 12607,
       "madam_lin_hair": 3237,
-      "madam_lin_skin": 20510
+      "madam_lin_skin": 20686
     },
     "bones": 52,
-    "triangles": 33923
+    "triangles": 36530
   }
 }

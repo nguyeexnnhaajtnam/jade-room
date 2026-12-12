@@ -39,19 +39,19 @@
     "eyebrows-angle-down": 0.1,
     "l-eye-height2-decr": 0.2,
     "r-eye-height2-decr": 0.2,
-    "l-eye-bag-incr": 0.3,
-    "r-eye-bag-incr": 0.3,
+    "l-eye-bag-incr": 0.35,
+    "r-eye-bag-incr": 0.35,
     "forehead-scale-vert-incr": 0.1,
     "neck-scale-horiz-incr": 0.1,
     "torso-vshape-incr": 0.25,
-    "measure-shoulder-dist-incr": 0.2,
-    "head-age-incr": 0.45,
+    "measure-shoulder-dist-incr": 0.1,
+    "head-age-incr": 0.55,
     "mouth-laugh-lines-in": 0.35
   },
   "assets": {
     "skin": "middleage_asian_male",
     "eyebrows": "eyebrow003",
-    "hair": "elvs_grump_hair",
+    "hair": "short01",
     "clothes": [
       "male_elegantsuit01",
       "mindfront_shoes_monk_strap_male"
@@ -87,7 +87,7 @@
     "skin": {
       "hsv": [
         0.5,
-        1.0,
+        0.88,
         0.97
       ],
       "tint": [
@@ -125,11 +125,35 @@
         "distance": 0.08,
         "strength": 0.5
       },
-      "roughness": 0.7,
+      "roughness": 0.78,
       "roughnessNoise": {
         "scale": 80,
         "amount": 0.05
-      }
+      },
+      "folds": [
+        {
+          "z": [
+            1.0,
+            1.12
+          ],
+          "absX": [
+            0.17,
+            0.32
+          ],
+          "frequency": 40,
+          "distortion": 6,
+          "strength": 0.3
+        },
+        {
+          "z": [
+            0.42,
+            0.55
+          ],
+          "frequency": 26,
+          "distortion": 6,
+          "strength": 0.25
+        }
+      ]
     },
     "shoes": {
       "hsv": [
@@ -160,5 +184,20 @@
     "cloth:male_elegantsuit01": 0.45,
     "hair": 0.45,
     "cloth:mindfront_shoes_monk_strap_male": 0.35
+  },
+  "expression": {
+    "browDownLeft": 0.15,
+    "browDownRight": 0.15,
+    "mouthPressLeft": 0.12,
+    "mouthPressRight": 0.12,
+    "eyeSquintLeft": 0.12,
+    "eyeSquintRight": 0.12,
+    "jawForward": 0.05,
+    "mouthSmileRight": 0.06
+  },
+  "groupsShading": {
+    "cloth": {
+      "specular": 0.35
+    }
   }
 }

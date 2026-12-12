@@ -77,18 +77,18 @@
   },
   {
     "role": "hair",
-    "asset": "elvs_grump_hair",
-    "file": "elvs_grump_hair.mhclo",
+    "asset": "short01",
+    "file": "short01.mhclo",
     "header": {
-      "author": "Elvaerwyn",
-      "license": "CC-BY"
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
     },
     "pack": {
-      "pack": "hair02",
-      "entry": "elvs_grump_hair",
-      "author": "Elvaerwyn",
-      "license": "CC-BY",
-      "source": "http://www.makehumancommunity.org/node/2796",
+      "pack": "makehuman_system_assets",
+      "entry": "short01",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
       "original_author": "",
       "original_source": ""
     },
@@ -140,6 +140,126 @@
       "source": "http://www.makehumancommunity.org/node/622",
       "original_author": "",
       "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "browDownLeft",
+    "weight": 0.15,
+    "file": "targets/faceunits/browDownLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "browDownLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "browDownRight",
+    "weight": 0.15,
+    "file": "targets/faceunits/browDownRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "browDownRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthPressLeft",
+    "weight": 0.12,
+    "file": "targets/faceunits/mouthPressLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthPressLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthPressRight",
+    "weight": 0.12,
+    "file": "targets/faceunits/mouthPressRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthPressRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeSquintLeft",
+    "weight": 0.12,
+    "file": "targets/faceunits/eyeSquintLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeSquintLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeSquintRight",
+    "weight": 0.12,
+    "file": "targets/faceunits/eyeSquintRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeSquintRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "jawForward",
+    "weight": 0.05,
+    "file": "targets/faceunits/jawForward.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "jawForward",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthSmileRight",
+    "weight": 0.06,
+    "file": "targets/faceunits/mouthSmileRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthSmileRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
     },
     "licenseStatus": "consistent"
   }

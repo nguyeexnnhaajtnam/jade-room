@@ -1,27 +1,27 @@
 {
   "character": "mr_cheung",
   "output": "apps/web/public/assets/characters/mr_cheung.glb",
-  "rawBytes": 8574448,
-  "glbBytes": 2991084,
+  "rawBytes": 9795536,
+  "glbBytes": 3613892,
   "joints": 52,
   "contractJoints": 34,
   "optionalJoints": 18,
-  "triangles": 34372,
-  "vertices": 21528,
+  "triangles": 30479,
+  "vertices": 18557,
   "meshes": [
     {
       "name": "mr_cheung_cloth",
-      "triangles": 11395,
+      "triangles": 11394,
       "material": "mr_cheung_cloth"
     },
     {
       "name": "mr_cheung_hair",
-      "triangles": 6109,
+      "triangles": 2215,
       "material": "mr_cheung_hair"
     },
     {
       "name": "mr_cheung_skin",
-      "triangles": 16868,
+      "triangles": 16870,
       "material": "mr_cheung_skin"
     }
   ],
@@ -68,6 +68,14 @@
       ]
     },
     {
+      "name": "skin_normal",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
       "name": "skin_albedo",
       "mime": "image/ktx2",
       "size": [
@@ -92,7 +100,7 @@
         2048,
         2048
       ],
-      "bytes": 361453
+      "bytes": 686444
     },
     {
       "name": "cloth_albedo",
@@ -101,7 +109,7 @@
         2048,
         2048
       ],
-      "bytes": 154319
+      "bytes": 154105
     },
     {
       "name": "cloth_orm",
@@ -110,7 +118,7 @@
         2048,
         2048
       ],
-      "bytes": 1081248
+      "bytes": 1090369
     },
     {
       "name": "hair_albedo",
@@ -119,7 +127,7 @@
         1024,
         1024
       ],
-      "bytes": 145522
+      "bytes": 176100
     },
     {
       "name": "hair_orm",
@@ -128,7 +136,16 @@
         1024,
         1024
       ],
-      "bytes": 69058
+      "bytes": 204928
+    },
+    {
+      "name": "skin_normal",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 240288
     },
     {
       "name": "skin_albedo",
@@ -137,7 +154,7 @@
         2048,
         2048
       ],
-      "bytes": 201031
+      "bytes": 211790
     },
     {
       "name": "skin_orm",
@@ -146,7 +163,7 @@
         2048,
         2048
       ],
-      "bytes": 577384
+      "bytes": 512831
     }
   ],
   "extensionsUsed": [

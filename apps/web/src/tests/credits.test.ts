@@ -33,7 +33,7 @@ const required = Object.entries(CHARACTERS).flatMap(([id, name]) =>
 
 describe('credits screen matches the asset provenance', () => {
   it('finds the CC BY assets in the build provenance', () => {
-    expect(required.length).toBe(7);
+    expect(required.length).toBe(6);
   });
 
   it('lists every CC BY asset with the recorded author, licence text, source and character', () => {

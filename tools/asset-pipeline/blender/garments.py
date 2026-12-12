@@ -570,6 +570,69 @@ def cheongsam_pattern(size: int, uv_marks: dict, spec: dict):
     return img
 
 
+def _cheongsam_sleeves(bm, rig, arm_pts, spec, z_cap, fold, dress_height, dress_circ):
+    """Short set-in sleeves: a tube lofted round each upper arm from inside the bodice's shoulder
+    cap down to `sleeves.belowArmpit` under the armpit, following the arm's own cross-sections
+    (eased, flaring slightly toward the hem so the cloth stands off the arm instead of shrink-
+    wrapping it). The hem turns inwards, which gives the sleeve edge a visible thickness. UVs
+    sample a plain strip of the dress fabric with the hem piping at the sleeve edge."""
+    import numpy as np
+    sl = spec["sleeves"]
+    segs = sl.get("segments", 32)
+    dz = sl.get("ringSpacing", 0.012)
+    ease = sl.get("ease", 0.006)
+    flare = sl.get("flare", 0.008)
+    armpit = (_bone_head(rig, "upperarm_l").z + _bone_head(rig, "upperarm_r").z) / 2 - spec.get("underarmDrop", 0.11)
+    z0 = armpit - sl.get("belowArmpit", 0.05)
+    z1 = z_cap + sl.get("topAbove", 0.012)
+    levels = list(np.arange(z0, z1, dz)) + [z1]
+    angles = np.linspace(0, 2 * np.pi, segs, endpoint=False)
+    dirs = np.stack([np.cos(angles), np.sin(angles)], axis=1)
+    faces = []
+    for side, ap in arm_pts.items():
+        if not ap:
+            continue
+        P = np.array([(p.x, p.y, p.z) for p, _ in ap])
+        radii, centres = [], []
+        for z in levels:
+            sel = np.abs(P[:, 2] - z) < dz * 0.75
+            if sel.sum() < 6:
+                radii.append(radii[-1] if radii else np.full(segs, 0.04))
+                centres.append(centres[-1] if centres else tuple(P[:, :2].mean(axis=0)))
+                continue
+            hull = _hull2d([tuple(q) for q in P[sel][:, :2].round(5)])
+            c = tuple(np.mean(np.array(hull), axis=0))
+            centres.append(c)
+            radii.append([_ray_polygon(c, d, hull) for d in dirs])
+        radii = _smooth(radii, 2, True)
+        cen = _smooth(centres, 2, False)
+        for i, z in enumerate(levels):
+            t = (z - z0) / max(1e-6, z1 - z0)
+            # the top tucks just inside the bodice cap (which carries the full ease): no z-fighting
+            radii[i] += ease * (1 - 0.6 * t) + flare * (1 - t) ** 2
+        rings = []
+        for i, z in enumerate(levels):
+            rings.append([bm.verts.new((cen[i][0] + dirs[j][0] * radii[i, j], cen[i][1] + dirs[j][1] * radii[i, j], z)) for j in range(segs)])
+        hem_in = fold(rings[0], sl.get("hemInward", 0.003), sl.get("hemDepth", 0.012))
+        seq = [hem_in] + rings
+        vs = [0.0, 0.0] + [(z - z0) / dress_height + 0.004 for z in levels[1:]]
+        circ = float(np.mean([2 * np.pi * np.mean(r) for r in radii]))
+        u_span = circ / dress_circ
+        u0 = sl.get("uStart", 0.02) + (0.0 if side == "l" else u_span + 0.02)
+        uv_layer = bm.loops.layers.uv.active
+        for i in range(len(seq) - 1):
+            lo, hi = seq[i], seq[i + 1]
+            for j in range(segs):
+                j2 = (j + 1) % segs
+                f = bm.faces.new((lo[j], lo[j2], hi[j2], hi[j]))
+                ua, ub = u0 + u_span * j / segs, u0 + u_span * (j + 1) / segs
+                for loop, (uu, vv) in zip(f.loops, ((ua, vs[i]), (ub, vs[i]), (ub, vs[i + 1]), (ua, vs[i + 1]))):
+                    loop[uv_layer].uv = (uu, vv)
+                f.smooth = True
+                faces.append(f)
+    return faces
+
+
 def make_cheongsam(body, rig, name: str, spec: dict) -> tuple:
     """Build a fitted, sleeveless cheongsam on the arms-down rest pose.
 
@@ -600,6 +663,7 @@ def make_cheongsam(body, rig, name: str, spec: dict) -> tuple:
     mw = body.matrix_world
     body_group = body.vertex_groups.get("body")
     pts, wts = [], []
+    arm_pts = {"l": [], "r": []}  # upper-arm skin, for the short sleeves
     for v in body.data.vertices:
         if body_group is not None and not any(e.group == body_group.index and e.weight >= 0.5 for e in v.groups):
             continue
@@ -607,6 +671,8 @@ def make_cheongsam(body, rig, name: str, spec: dict) -> tuple:
         if b is None or b == "head":
             continue
         p = mw @ v.co
+        if b.startswith("upperarm_"):
+            arm_pts[b[-1]].append((p, {body.vertex_groups[e.group].name: e.weight for e in v.groups if body.vertex_groups[e.group].name in _BONE_NAMES}))
         # grown-on cap sleeves: the upper arm joins the cross-sections above the cap line
         if b.startswith(ARM_PREFIXES) and not (b.startswith("upperarm_") and p.z > z_cap - cap_blend):
             continue
@@ -695,22 +761,37 @@ def make_cheongsam(body, rig, name: str, spec: dict) -> tuple:
             for loop, (uu, vv) in zip(f.loops, ((u0, vs[i]), (u1, vs[i]), (u1, vs[i + 1]), (u0, vs[i + 1]))):
                 loop[uv_layer].uv = (uu, vv)
             f.smooth = True
+    sleeve_faces = _cheongsam_sleeves(bm, rig, arm_pts, spec, z_cap, fold, height, float(2 * math.pi * np.mean(radii[ncol // 2]))) if spec.get("sleeves") else []
     bm.normal_update()
+    sleeve_verts = {v.index for f in sleeve_faces for v in f.verts}
     bm.to_mesh(me)
     bm.free()
 
-    # skin weights from the nearest skin
+    # skin weights from the nearest skin (sleeves: from the upper-arm skin of their own side)
     kd = KDTree(len(pts))
     for i, p in enumerate(pts):
         kd.insert(p, i)
     kd.balance()
     drop = lambda b: (b.startswith(ARM_PREFIXES) and not b.startswith("upperarm_")) or b.startswith(LOWER_LEG_PREFIXES) or b == "head"
+    arm_kd = {}
+    for side, ap in arm_pts.items():
+        if ap:
+            k = KDTree(len(ap))
+            for i, (p, _) in enumerate(ap):
+                k.insert(p, i)
+            k.balance()
+            arm_kd[side] = k
     groups = {}
     for v in me.vertices:
         acc = {}
-        for p, idx, dist in kd.find_n(v.co, spec.get("weightNeighbours", 12)):
+        if v.index in sleeve_verts:
+            side = "l" if v.co.x > 0 else "r"
+            near = [(p, idx, dist, arm_pts[side][idx][1]) for p, idx, dist in arm_kd[side].find_n(v.co, spec.get("weightNeighbours", 12))]
+        else:
+            near = [(p, idx, dist, wts[idx]) for p, idx, dist in kd.find_n(v.co, spec.get("weightNeighbours", 12))]
+        for p, idx, dist, w_ in near:
             wgt = 1.0 / max(dist, 0.005)
-            for b, wv in wts[idx].items():
+            for b, wv in w_.items():
                 if not drop(b):
                     acc[b] = acc.get(b, 0.0) + wv * wgt
         top = sorted(acc.items(), key=lambda kv: -kv[1])[:4]
@@ -822,6 +903,84 @@ def make_bangle(body, rig, name: str, side: str, spec: dict):
     mat = bpy.data.materials.new(name)
     me.materials.append(mat)
     return obj, {"tris": jr.tri_count(obj), "radii": [round(r1, 4), round(r2, 4)]}
+
+
+def smooth_regions(obj, regions: list, iterations: int = 12, factor: float = 0.5) -> int:
+    """Relax a garment's surface inside rest-pose boxes (metres; Blender Z up, the character faces
+    -Y): removes modelled bulges such as patch pockets that stand off the chest. Each region is
+    {"x": [lo, hi], "z": [lo, hi], "side": "front"|"back"|None, "soft": metres}; the effect fades
+    out over `soft` at the box edges so no step appears. Laplacian smoothing shrinks a convex
+    surface slightly; fit_to_body (run afterwards) restores the clearance over the skin.
+    Returns the number of vertices affected."""
+    import bmesh
+
+    def smooth01(x):
+        x = min(1.0, max(0.0, x))
+        return x * x * (3 - 2 * x)
+
+    def weight(p):
+        w = 1.0
+        for r in regions:
+            soft = r.get("soft", 0.015)
+            wx = smooth01((p.x - r["x"][0]) / soft + 0.5) * smooth01((r["x"][1] - p.x) / soft + 0.5)
+            wz = smooth01((p.z - r["z"][0]) / soft + 0.5) * smooth01((r["z"][1] - p.z) / soft + 0.5)
+            ws = 1.0
+            if r.get("side") == "front":
+                ws = smooth01(-p.y / 0.03)
+            elif r.get("side") == "back":
+                ws = smooth01(p.y / 0.03)
+            w = min(w, 1.0 - wx * wz * ws)
+        return 1.0 - w
+
+    mw, mi = obj.matrix_world, obj.matrix_world.inverted()
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.verts.ensure_lookup_table()
+    wts = [weight(mw @ v.co) for v in bm.verts]
+    active = [v for v in bm.verts if wts[v.index] > 1e-3 and not v.is_boundary]
+    for _ in range(iterations):
+        new = {}
+        for v in active:
+            nb = [e.other_vert(v).co for e in v.link_edges]
+            if not nb:
+                continue
+            avg = sum(nb, v.co * 0) / len(nb)
+            new[v.index] = v.co + (avg - v.co) * factor * wts[v.index]
+        for i, co in new.items():
+            bm.verts[i].co = co
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    return len(active)
+
+
+def tighten_hair(hair, body, fraction: float = 0.3, clearance: float = 0.006, reach: float = 0.12, below_z: float | None = None) -> int:
+    """Reduce a hair mesh's volume over the scalp: every vertex moves toward the nearest skin so
+    its height above the head shrinks by `fraction` (never below `clearance`). Stock MakeHuman
+    short hair stands well off the skull, which reads as a helmet; real short hair lies within
+    a centimetre or two. `below_z` (rest pose, metres) leaves vertices under that height alone
+    (e.g. a bun or nape). Returns the number of vertices moved."""
+    from mathutils.bvhtree import BVHTree
+
+    mw = body.matrix_world
+    tree = BVHTree.FromPolygons([mw @ v.co for v in body.data.vertices], [list(p.vertices) for p in body.data.polygons])
+    hw, hi = hair.matrix_world, hair.matrix_world.inverted()
+    moved = 0
+    for v in hair.data.vertices:
+        p = hw @ v.co
+        if below_z is not None and p.z < below_z:
+            continue
+        loc, n, _, dist = tree.find_nearest(p, reach)
+        if loc is None:
+            continue
+        d = (p - loc).dot(n)
+        if d <= clearance:
+            continue
+        target = max(clearance, d * (1.0 - fraction))
+        v.co = hi @ (p - n * (d - target))
+        moved += 1
+    hair.data.update()
+    return moved
 
 
 def fit_to_body(garment, body, clearance: float = 0.004, reach: float = 0.03, passes: int = 2, skip=None) -> int:

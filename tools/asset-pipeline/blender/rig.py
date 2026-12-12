@@ -218,6 +218,13 @@ def run(human, rig, recipe: dict) -> dict:
     # The crotch is left alone: the base mesh's shape there would push trousers into a bulge.
     hip_z = (garments._bone_head(rig, "thigh_l").z + garments._bone_head(rig, "thigh_r").z) / 2
     crotch = lambda p: abs(p.x) < 0.06 and hip_z - 0.22 < p.z < hip_z + 0.02
+    if g.get("tightenHair"):
+        t = g["tightenHair"]
+        report["hairTightened"] = garments.tighten_hair(bpy.data.objects[recipe["id"] + "_hair"], human, t.get("fraction", 0.3), t.get("clearance", 0.006), below_z=t.get("belowZ"))
+    # modelled details to flatten (e.g. patch pockets), before the fit restores skin clearance
+    for spec in g.get("smoothRegions", []):
+        o = bpy.data.objects[recipe["id"] + "_cloth_" + spec["garment"]]
+        report.setdefault("smoothed", {})[o.name] = garments.smooth_regions(o, spec["regions"], spec.get("iterations", 12), spec.get("factor", 0.5))
     for o in [o for o in bpy.data.objects if o.type == "MESH" and "_cloth_" in o.name and o.name not in accessories]:
         report.setdefault("fitted", {})[o.name] = garments.fit_to_body(o, human, g.get("fitClearance", 0.004), skip=crotch)
     if g.get("rollSleeves"):

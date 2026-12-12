@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { BONE_NAMES, sided, type BoneName, type Side, type V3 } from '../characters/skeleton';
+import { blendHand, handRotations, type HandPose } from './handPoses';
 import { twoBoneIK } from './ik';
 import { armProbes, boneArmProbes, meshArmProbes, penetration, requiredLift, type ContactEnv } from './contacts';
 
@@ -52,6 +53,13 @@ export interface PoseSpec {
   readonly armR?: LimbGoal;
   readonly legL?: LimbGoal;
   readonly legR?: LimbGoal;
+  /**
+   * Explicit hand poses (animation/handPoses.ts). When set they replace any `rot` entry on that
+   * hand's finger bones and drive the optional ring / little / tip joints directly instead of
+   * letting them copy a contract finger.
+   */
+  readonly handL?: HandPose;
+  readonly handR?: HandPose;
 }
 
 export interface BakedPose {
@@ -82,6 +90,8 @@ export function mergePose(base: PoseSpec, over: PoseSpec): PoseSpec {
     armR: over.armR ?? base.armR,
     legL: over.legL ?? base.legL,
     legR: over.legR ?? base.legR,
+    handL: over.handL ?? base.handL,
+    handR: over.handR ?? base.handR,
   } as PoseSpec;
 }
 
@@ -257,8 +267,21 @@ export function applyPose(rig: RigBones, pose: PoseSpec, env?: ContactEnv): void
     if (r) bone.quaternion.multiply(_q.setFromEuler(_e.set(r[0] * DEG, r[1] * DEG, r[2] * DEG, 'XYZ')));
   }
   if (pose.hips) rig.bones.Hips.position.set(...pose.hips);
-  // Follower fingers copy their driver's authored rotation (fingers are never IK-solved).
-  for (const f of Object.values(rig.followers ?? {})) f.bone.quaternion.identity().slerp(rig.bones[f.driver].quaternion, f.weight ?? 1);
+  const hands: Record<string, V3> = {
+    ...(pose.handL ? handRotations('L', pose.handL) : {}),
+    ...(pose.handR ? handRotations('R', pose.handR) : {}),
+  };
+  for (const [name, r] of Object.entries(hands)) {
+    const bone = rig.bones[name as BoneName];
+    if (!bone) continue;
+    bone.quaternion.copy(rig.bindQuaternion[name as BoneName]).multiply(_q.setFromEuler(_e.set(r[0] * DEG, r[1] * DEG, r[2] * DEG, 'XYZ')));
+  }
+  // Optional finger joints: posed explicitly by a hand pose, otherwise they copy their driver.
+  for (const [name, f] of Object.entries(rig.followers ?? {})) {
+    const r = hands[name];
+    if (r) f.bone.quaternion.setFromEuler(_e.set(r[0] * DEG, r[1] * DEG, r[2] * DEG, 'XYZ'));
+    else f.bone.quaternion.identity().slerp(rig.bones[f.driver].quaternion, f.weight ?? 1);
+  }
   rig.root.updateMatrixWorld(true);
   if (pose.legL) solveLimb(rig, 'leg', 'L', pose.legL);
   if (pose.legR) solveLimb(rig, 'leg', 'R', pose.legR);
@@ -334,6 +357,8 @@ export function blendPose(a: PoseSpec, b: PoseSpec, t: number, env?: ContactEnv)
     armR: blendGoal(a.armR, b.armR, t, env),
     legL: blendGoal(a.legL, b.legL, t),
     legR: blendGoal(a.legR, b.legR, t),
+    ...(a.handL && b.handL ? { handL: blendHand(a.handL, b.handL, t) } : { handL: t < 0.5 ? (a.handL ?? b.handL) : (b.handL ?? a.handL) }),
+    ...(a.handR && b.handR ? { handR: blendHand(a.handR, b.handR, t) } : { handR: t < 0.5 ? (a.handR ?? b.handR) : (b.handR ?? a.handR) }),
   };
 }
 

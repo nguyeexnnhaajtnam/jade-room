@@ -163,5 +163,95 @@
       "original_source": ""
     },
     "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthSmileRight",
+    "weight": 0.18,
+    "file": "targets/faceunits/mouthSmileRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthSmileRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthSmileLeft",
+    "weight": 0.06,
+    "file": "targets/faceunits/mouthSmileLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthSmileLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "cheekSquintRight",
+    "weight": 0.08,
+    "file": "targets/faceunits/cheekSquintRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "cheekSquintRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "browOuterUpLeft",
+    "weight": 0.1,
+    "file": "targets/faceunits/browOuterUpLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "browOuterUpLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeBlinkLeft",
+    "weight": 0.1,
+    "file": "targets/faceunits/eyeBlinkLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeBlinkLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeBlinkRight",
+    "weight": 0.1,
+    "file": "targets/faceunits/eyeBlinkRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeBlinkRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
   }
 ]

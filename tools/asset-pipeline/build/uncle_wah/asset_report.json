@@ -1,13 +1,13 @@
 {
   "character": "uncle_wah",
   "output": "apps/web/public/assets/characters/uncle_wah.glb",
-  "rawBytes": 8284568,
-  "glbBytes": 2642936,
+  "rawBytes": 8779696,
+  "glbBytes": 2932904,
   "joints": 52,
   "contractJoints": 34,
   "optionalJoints": 18,
-  "triangles": 25842,
-  "vertices": 15311,
+  "triangles": 25850,
+  "vertices": 15322,
   "meshes": [
     {
       "name": "uncle_wah_cloth",
@@ -21,7 +21,7 @@
     },
     {
       "name": "uncle_wah_skin",
-      "triangles": 18030,
+      "triangles": 18038,
       "material": "uncle_wah_skin"
     }
   ],
@@ -68,6 +68,14 @@
       ]
     },
     {
+      "name": "skin_normal",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
       "name": "skin_albedo",
       "mime": "image/ktx2",
       "size": [
@@ -92,7 +100,7 @@
         2048,
         2048
       ],
-      "bytes": 1051567
+      "bytes": 1120609
     },
     {
       "name": "cloth_albedo",
@@ -101,7 +109,7 @@
         2048,
         2048
       ],
-      "bytes": 123492
+      "bytes": 130248
     },
     {
       "name": "cloth_orm",
@@ -110,7 +118,7 @@
         2048,
         2048
       ],
-      "bytes": 96560
+      "bytes": 96547
     },
     {
       "name": "hair_albedo",
@@ -119,7 +127,7 @@
         1024,
         1024
       ],
-      "bytes": 164334
+      "bytes": 168169
     },
     {
       "name": "hair_orm",
@@ -128,7 +136,16 @@
         1024,
         1024
       ],
-      "bytes": 100631
+      "bytes": 99379
+    },
+    {
+      "name": "skin_normal",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 261842
     },
     {
       "name": "skin_albedo",
@@ -137,7 +154,7 @@
         2048,
         2048
       ],
-      "bytes": 203176
+      "bytes": 218454
     },
     {
       "name": "skin_orm",
@@ -146,7 +163,7 @@
         2048,
         2048
       ],
-      "bytes": 618389
+      "bytes": 552506
     }
   ],
   "extensionsUsed": [

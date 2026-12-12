@@ -26,10 +26,14 @@
         ]
       }
     },
+    "hairTightened": 210,
+    "smoothed": {
+      "ah_kit_cloth_elvs_male_shirt_untucked_bd1": 414
+    },
     "fitted": {
-      "ah_kit_cloth_elvs_male_shirt_untucked_bd1": 684,
+      "ah_kit_cloth_elvs_male_shirt_untucked_bd1": 840,
       "ah_kit_cloth_elvs_male_trouser": 130,
-      "ah_kit_cloth_mindfront_shoes_oxford_male": 955
+      "ah_kit_cloth_mindfront_shoes_oxford_male": 957
     },
     "sleeves": {
       "l": {
@@ -67,9 +71,9 @@
       "moved": 172,
       "deleted_faces": 53
     },
-    "coveredVerts": 5172,
-    "visibleKept": 1586,
-    "hiddenVertsDeleted": 10547,
+    "coveredVerts": 5233,
+    "visibleKept": 1653,
+    "hiddenVertsDeleted": 10545,
     "decimated": {
       "ah_kit_cloth_mindfront_shoes_oxford_male": [
         5192,
@@ -90,12 +94,13 @@
   "materials": {
     "skin": {
       "object": "ah_kit_skin",
-      "tris": 17464,
+      "tris": 17474,
       "size": 2048,
       "alpha": false,
       "files": {
         "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\ah_kit\\textures\\skin_albedo.png",
-        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\ah_kit\\textures\\skin_orm.png"
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\ah_kit\\textures\\skin_orm.png",
+        "normal": "D:\\jaderoom\\tools\\asset-pipeline\\build\\ah_kit\\textures\\skin_normal.png"
       }
     },
     "hair": {
@@ -122,13 +127,13 @@
   },
   "export": {
     "glb": "D:\\jaderoom\\tools\\asset-pipeline\\build\\ah_kit\\ah_kit_raw.glb",
-    "bytes": 8046640,
+    "bytes": 8668300,
     "meshes": {
       "ah_kit_cloth": 7674,
       "ah_kit_hair": 3904,
-      "ah_kit_skin": 17464
+      "ah_kit_skin": 17474
     },
     "bones": 52,
-    "triangles": 29042
+    "triangles": 29052
   }
 }

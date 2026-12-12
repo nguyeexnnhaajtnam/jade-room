@@ -29,7 +29,9 @@
             1
           ]
         }
-      }
+      },
+      "normal": true,
+      "normalSize": 1024
     },
     "hair": {
       "size": 1024,
@@ -66,8 +68,8 @@
   },
   "looks": {
     "skin": {
-      "softenRadius": 3,
-      "keepDetail": 0.35,
+      "softenRadius": 1,
+      "keepDetail": 0.8,
       "hsv": [
         0.5,
         1.05,
@@ -88,10 +90,15 @@
         ],
         "onlyLocal": true
       },
-      "roughness": 0.55,
+      "roughness": 0.52,
       "roughnessNoise": {
-        "scale": 60,
-        "amount": 0.08
+        "scale": 25,
+        "amount": 0.12
+      },
+      "bump": {
+        "scale": 900,
+        "strength": 0.03,
+        "detail": 6
       }
     },
     "eyes": {
@@ -139,7 +146,7 @@
   },
   "groupsShading": {
     "skin": {
-      "specular": 0.45
+      "specular": 0.38
     },
     "hair": {
       "specular": 0.25

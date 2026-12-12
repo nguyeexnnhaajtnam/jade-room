@@ -12,6 +12,7 @@ import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CHARACTERS, characterById, type CharacterDefinition } from '../characters/definitions';
 import { buildPlaceholderCharacter } from '../characters/placeholderBuilder';
+import { prepareCharacterMaterial } from '../characters/materialSetup';
 import { HAND_POSES, handRotations, type HandPose, type HandPoseName } from '../animation/handPoses';
 import { studioFocus } from '../environment/StudioLighting';
 import { INSPECT, glbAllowed, type InspectShot } from './inspectParams';
@@ -45,6 +46,9 @@ function GlbBody({ def, url }: { def: CharacterDefinition; url: string }) {
         o.castShadow = true;
         o.receiveShadow = true;
         o.frustumCulled = false;
+        const mesh = o as THREE.Mesh;
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m) => m.clone()) : mesh.material.clone();
+        (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach(prepareCharacterMaterial);
       }
     });
     // Hand close-ups: apply a named hand pose to both hands (rest rotations are identity).

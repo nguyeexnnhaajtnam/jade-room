@@ -28,7 +28,7 @@ bought, and none needs a subscription.
 | Skin | `young_asian_male` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Eyebrows | `eyebrow001` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Eyelashes | `eyelashes01` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
-| Hair | `short02` | MakeHuman team | CC0: the header states "explicitly released as CC0 in september 2020" (Data Collection AB, Joel Palmius, Jonas Hauquier) / CC0 | makehuman_system_assets |
+| Hair | `short02` (flattened toward the scalp by the pipeline) | MakeHuman team | CC0: the header states "explicitly released as CC0 in september 2020" (Data Collection AB, Joel Palmius, Jonas Hauquier) / CC0 | makehuman_system_assets |
 | Shirt | `elvs_male_shirt_untucked_bd1` | Elvaerwyn | "CC_by" / "CC-BY" (no version stated) | shirts02, makehumancommunity.org/node/1800 |
 | Trousers | `elvs_male_trouser` | Elvaerwyn | "CC_by" / "CC-BY" (no version stated) | pants02, makehumancommunity.org/node/1796 |
 | Shoes | `mindfront_shoes_oxford_male` | Mindfront (Sweden) | "CC BY 4.0" / "CC-BY" | shoes02, makehumancommunity.org/node/620 |
@@ -40,7 +40,7 @@ bought, and none needs a subscription.
 | Skin | `old_asian_male` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Eyebrows | `eyebrow009` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Eyelashes | `eyelashes01` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
-| Hair | `short04` (greyed and thinned by the pipeline) | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
+| Hair | `short04` (greyed, thinned and flattened toward the scalp by the pipeline) | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Sweater | `mindfront_knitted_sweater_02` (recoloured) | Mindfront (Sweden) | "CC BY 4.0" / "CC-BY" | shirts02, makehumancommunity.org/node/661 |
 | Trousers | `toigo_wool_pants` | MRT (MargaretToigo) | CC0 / CC0 | pants01, makehumancommunity.org/node/1194 |
 | Shoes | `toigo_mj_cloth_shoes` | MRT (MargaretToigo) | CC0 / CC0 | shoes01, makehumancommunity.org/node/1700 |
@@ -67,15 +67,15 @@ no third-party geometry or texture.
 | Skin | `middleage_asian_male` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Eyebrows | `eyebrow003` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Eyelashes | `eyelashes01` | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
-| Hair | `elvs_grump_hair` (decimated) | Elvaerwyn | "CC-BY" / "CC-BY" (no version stated) | hair02, makehumancommunity.org/node/2796 |
+| Hair | `short01` (recoloured) | MakeHuman team | CC0: the header states "explicitly released as CC0 in september 2020" / CC0 | makehuman_system_assets |
 | Suit (jacket, shirt, tie, trousers) | `male_elegantsuit01` (decimated) | MakeHuman team | CC0 / CC0 | makehuman_system_assets |
 | Shoes | `mindfront_shoes_monk_strap_male` (decimated) | Mindfront (Sweden) | "CC BY 4.0" / "CC-BY" | shoes02, makehumancommunity.org/node/622 |
 
 ## Required credit (CC BY)
 
-"Shirt, trousers and the grump and 50s updo hairstyles by Elvaerwyn; knitted sweater, oxford and
-monk-strap shoes by Mindfront (CC BY 4.0); from the MakeHuman community asset library. Modified for
-Jade Room."
+"Shirt, trousers and the 50s updo hairstyle by Elvaerwyn; knitted sweater, oxford and monk-strap
+shoes by Mindfront (CC BY 4.0); from the MakeHuman community asset library. Modified for Jade
+Room."
 
 The game shows this credit on its **Credits and Licences** screen (top bar → Credits), together with
 each CC BY asset's author, the licence its file header states, its source page and the changes
@@ -85,6 +85,23 @@ drifts from the build provenance or from the credit line above.
 **CC BY version.** The Elvaerwyn assets say only "CC-BY" and give no version number. The asset
 library states no version either. The project owner should accept this as is, or confirm the version
 with the author before release.
+
+## Resting expressions (all four characters)
+
+Each character's resting face is shaped with a few ARKit face units (for example a slight one-sided
+smile, a relaxed upper lid, a lowered brow) at weights of 0.05-0.18. They come from the
+`faceunits01` pack: author Mika Suominen, licence CC0 in the pack metadata (the `.target` files have
+no header). They are baked into the body mesh with the other shape targets; the GLBs contain no
+blend shapes. Every unit and weight is listed in each character's `provenance.json` (role
+`expression`) and recipe (`"expression"`).
+
+## Character quality pass (2026-12-13): assets tried and not shipped
+
+Trial builds compared in the review studio, not shipped and not in any GLB:
+- Ah Kit: `short01` (moved to Mr. Cheung), `short03` (fringe hid an eye),
+  `cortu_short_messy_hair` (broken-looking cards). He keeps `short02`, tightened to the scalp.
+- Mr. Cheung: `elvs_maxwell_hair` (spiky), `culturalibre_hair_05` (fringe; not slicked back). He now
+  uses `short01`. `elvs_grump_hair` (CC BY) is no longer used, so its credit was removed.
 
 ## Assets rejected for licence reasons
 

@@ -164,5 +164,110 @@
       "original_source": ""
     },
     "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "mouthSmileLeft",
+    "weight": 0.15,
+    "file": "targets/faceunits/mouthSmileLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "mouthSmileLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "cheekSquintLeft",
+    "weight": 0.1,
+    "file": "targets/faceunits/cheekSquintLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "cheekSquintLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeSquintLeft",
+    "weight": 0.1,
+    "file": "targets/faceunits/eyeSquintLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeSquintLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeSquintRight",
+    "weight": 0.08,
+    "file": "targets/faceunits/eyeSquintRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeSquintRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeBlinkLeft",
+    "weight": 0.15,
+    "file": "targets/faceunits/eyeBlinkLeft.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeBlinkLeft",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "eyeBlinkRight",
+    "weight": 0.15,
+    "file": "targets/faceunits/eyeBlinkRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "eyeBlinkRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "expression",
+    "asset": "browDownRight",
+    "weight": 0.08,
+    "file": "targets/faceunits/browDownRight.target",
+    "header": {},
+    "pack": {
+      "pack": "faceunits01",
+      "entry": "browDownRight",
+      "author": "Mika Suominen",
+      "license": "CC0",
+      "source": ""
+    },
+    "licenseStatus": "consistent"
   }
 ]

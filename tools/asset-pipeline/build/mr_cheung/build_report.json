@@ -5,33 +5,33 @@
     "arms": {
       "l": {
         "upperarm_deg": 33.772222105870306,
-        "lowerarm_l_deg": 44.455437099903136,
-        "hand_l_deg": 12.78782252733002,
-        "twist_deg": 2.740183599621995,
+        "lowerarm_l_deg": 44.455457590470644,
+        "hand_l_deg": 12.787837895255652,
+        "twist_deg": 2.74022557331806,
         "hand_dir": [
           0.139,
-          -0.0,
+          0.0,
           -0.99
         ]
       },
       "r": {
         "upperarm_deg": 33.772222105870306,
-        "lowerarm_r_deg": 44.455437099903136,
-        "hand_r_deg": 12.78782252733002,
-        "twist_deg": -2.740183599621995,
+        "lowerarm_r_deg": 44.455457590470644,
+        "hand_r_deg": 12.787837895255652,
+        "twist_deg": -2.74022557331806,
         "hand_dir": [
           -0.139,
-          -0.0,
+          0.0,
           -0.99
         ]
       }
     },
     "fitted": {
-      "mr_cheung_cloth_male_elegantsuit01": 239,
-      "mr_cheung_cloth_mindfront_shoes_monk_strap_male": 1416
+      "mr_cheung_cloth_male_elegantsuit01": 245,
+      "mr_cheung_cloth_mindfront_shoes_monk_strap_male": 1419
     },
-    "coveredVerts": 7923,
-    "visibleKept": 1878,
+    "coveredVerts": 7908,
+    "visibleKept": 1880,
     "hiddenVertsDeleted": 10883,
     "decimated": {
       "mr_cheung_cloth_male_elegantsuit01": [
@@ -39,12 +39,12 @@
         6729
       ],
       "mr_cheung_hair": [
-        12332,
-        5549
+        3678,
+        1655
       ],
       "mr_cheung_cloth_mindfront_shoes_monk_strap_male": [
         13332,
-        4666
+        4665
       ]
     },
     "rename": {
@@ -57,17 +57,18 @@
   "materials": {
     "skin": {
       "object": "mr_cheung_skin",
-      "tris": 16868,
+      "tris": 16870,
       "size": 2048,
       "alpha": false,
       "files": {
         "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\mr_cheung\\textures\\skin_albedo.png",
-        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\mr_cheung\\textures\\skin_orm.png"
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\mr_cheung\\textures\\skin_orm.png",
+        "normal": "D:\\jaderoom\\tools\\asset-pipeline\\build\\mr_cheung\\textures\\skin_normal.png"
       }
     },
     "hair": {
       "object": "mr_cheung_hair",
-      "tris": 6109,
+      "tris": 2215,
       "size": 1024,
       "alpha": true,
       "files": {
@@ -77,7 +78,7 @@
     },
     "cloth": {
       "object": "mr_cheung_cloth",
-      "tris": 11395,
+      "tris": 11394,
       "size": 2048,
       "alpha": false,
       "files": {
@@ -89,13 +90,13 @@
   },
   "export": {
     "glb": "D:\\jaderoom\\tools\\asset-pipeline\\build\\mr_cheung\\mr_cheung_raw.glb",
-    "bytes": 8574448,
+    "bytes": 9795536,
     "meshes": {
-      "mr_cheung_cloth": 11395,
-      "mr_cheung_hair": 6109,
-      "mr_cheung_skin": 16868
+      "mr_cheung_cloth": 11394,
+      "mr_cheung_hair": 2215,
+      "mr_cheung_skin": 16870
     },
     "bones": 52,
-    "triangles": 34372
+    "triangles": 30479
   }
 }

@@ -12,6 +12,7 @@ import type { V3 } from '../characters/skeleton';
 import type { AnimationName } from './clipNames';
 import { buildClip as bake, mergePose, type Keyframe, type LimbGoal, type PoseSpec, type RigBones } from './poseBaker';
 import type { ContactEnv } from './contacts';
+import { HAND_POSES, scaleHand, type HandPoseName } from './handPoses';
 
 export interface Posture {
   /** Forward lean of the spine in degrees (negative leans back). */
@@ -34,24 +35,22 @@ export interface Posture {
   /** Character height scale, used to place reach targets. */
   readonly height: number;
   readonly hipHalf: number;
+  /** Hand pose of each resting hand (animation/handPoses.ts); default 'restTable'. */
+  readonly restHandL?: HandPoseName;
+  readonly restHandR?: HandPoseName;
+  /** Scales the resting hands' finger flexion: a tense hand curls more, a loose one less. */
+  readonly restHandFlex?: number;
   /**
-   * Resting finger curl (degrees per joint, default 12). Long, fully jointed fingers
-   * (production meshes) need less than the placeholder's short ones to read as relaxed.
+   * Character idle (seated body language), degrees. Shoulders: positive drops them back and
+   * down (upright, open chest), negative rounds them forward. Head roll tilts the head toward
+   * the character's left. Torso yaw turns the chest toward the left.
    */
-  readonly fingerCurl?: number;
+  readonly shoulders?: number;
+  readonly headRoll?: number;
+  readonly torsoYaw?: number;
+  /** Idle look-around amplitude (1 = default glances); a restless character looks around more. */
+  readonly idleLook?: number;
 }
-
-const FINGERS_RELAXED = (side: 'L' | 'R', curl: number): PoseSpec['rot'] => {
-  const s = side === 'L' ? -1 : 1;
-  return {
-    [`Index1_${side}`]: [0, 0, s * curl],
-    [`Index2_${side}`]: [0, 0, s * curl * 1.2],
-    [`Middle1_${side}`]: [0, 0, s * curl * 1.15],
-    [`Middle2_${side}`]: [0, 0, s * curl * 1.3],
-    [`Thumb1_${side}`]: [0, 0, s * curl * 0.4],
-    [`Thumb2_${side}`]: [0, 0, s * curl * 0.5],
-  };
-};
 
 export function basePose(p: Posture): PoseSpec {
   const lean = p.spineLean;
@@ -59,14 +58,18 @@ export function basePose(p: Posture): PoseSpec {
   return {
     hips: [0, p.hipsY, p.hipsZ ?? 0],
     rot: {
-      Spine: [lean * 0.35, 0, 0],
-      Spine1: [lean * 0.35, 0, 0],
-      Spine2: [lean * 0.3, 0, 0],
-      Neck: [p.headPitch * 0.4 - lean * 0.3, p.headYaw * 0.4, 0],
-      Head: [p.headPitch * 0.6 - lean * 0.4, p.headYaw * 0.6, 0],
-      ...FINGERS_RELAXED('L', p.fingerCurl ?? 12),
-      ...FINGERS_RELAXED('R', p.fingerCurl ?? 12),
+      Spine: [lean * 0.35, (p.torsoYaw ?? 0) * 0.3, 0],
+      Spine1: [lean * 0.35, (p.torsoYaw ?? 0) * 0.35, 0],
+      Spine2: [lean * 0.3, (p.torsoYaw ?? 0) * 0.35, 0],
+      Neck: [p.headPitch * 0.4 - lean * 0.3, p.headYaw * 0.4 - (p.torsoYaw ?? 0) * 0.4, (p.headRoll ?? 0) * 0.4],
+      Head: [p.headPitch * 0.6 - lean * 0.4, p.headYaw * 0.6 - (p.torsoYaw ?? 0) * 0.6, (p.headRoll ?? 0) * 0.6],
+      // Shoulder girdle: drawn back/down (positive) or rounded forward (negative).
+      // (Clavicles point along ±X at rest: Y swings the shoulder back, Z drops it.)
+      Shoulder_L: [0, (p.shoulders ?? 0) * 0.5, -(p.shoulders ?? 0) * 0.4],
+      Shoulder_R: [0, -(p.shoulders ?? 0) * 0.5, (p.shoulders ?? 0) * 0.4],
     },
+    handL: scaleHand(HAND_POSES[p.restHandL ?? 'restTable'], p.restHandFlex ?? 1),
+    handR: scaleHand(HAND_POSES[p.restHandR ?? 'restTable'], p.restHandFlex ?? 1),
     legL: { target: [p.hipHalf + p.footSpread, footY, p.footZ], pole: [p.hipHalf + p.footSpread * 2, 1.2, 1.4], yaw: 6 },
     legR: { target: [-p.hipHalf - p.footSpread, footY, p.footZ], pole: [-p.hipHalf - p.footSpread * 2, 1.2, 1.4], yaw: -6 },
     armL: p.restL,
@@ -82,8 +85,9 @@ function lean(deg: number): PoseSpec {
   return { rot: { Spine: [deg * 0.35, 0, 0], Spine1: [deg * 0.35, 0, 0], Spine2: [deg * 0.3, 0, 0], Neck: [-deg * 0.3, 0, 0], Head: [-deg * 0.3, 0, 0] } };
 }
 
-function grip(side: 'L' | 'R', curl: number): PoseSpec {
-  return { rot: FINGERS_RELAXED(side, curl) };
+/** Explicit hand pose for one hand (replaces the resting hand). */
+function hand(side: 'L' | 'R', name: HandPoseName): PoseSpec {
+  return side === 'L' ? { handL: HAND_POSES[name] } : { handR: HAND_POSES[name] };
 }
 
 const POLE_R: V3 = [-0.55, 0.45, -0.35];
@@ -135,8 +139,8 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
     'idle',
     buildClip(rig, 'idle', [
       { t: 0, pose: P() },
-      { t: 2.6, pose: P(look(2, 7)) },
-      { t: 4.4, pose: P(look(-1, -5)) },
+      { t: 2.6, pose: P(look(2 * (p.idleLook ?? 1), 7 * (p.idleLook ?? 1))) },
+      { t: 4.4, pose: P(look(-1 * (p.idleLook ?? 1), -5 * (p.idleLook ?? 1))) },
       { t: 6.5, pose: P() },
     ]),
   );
@@ -154,45 +158,61 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
   clips.set(
     'thinking',
     buildClip(rig, 'thinking', [
-      { t: 0, pose: P(lean(5), look(8, -4), armR(chin, 'up', 15, 0, [-0.3, 0.2, 0.3]), grip('R', 55)) },
-      { t: 2.5, pose: P(lean(6), look(11, 3), armR([chin[0], chin[1] + 0.01, chin[2]], 'up', 15, 0, [-0.3, 0.2, 0.3]), grip('R', 55)) },
-      { t: 5, pose: P(lean(5), look(8, -4), armR(chin, 'up', 15, 0, [-0.3, 0.2, 0.3]), grip('R', 55)) },
+      { t: 0, pose: P(lean(5), look(8, -4), armR(chin, 'up', 15, 0, [-0.3, 0.2, 0.3]), hand('R', 'chin')) },
+      { t: 2.5, pose: P(lean(6), look(11, 3), armR([chin[0], chin[1] + 0.01, chin[2]], 'up', 15, 0, [-0.3, 0.2, 0.3]), hand('R', 'chin')) },
+      { t: 5, pose: P(lean(5), look(8, -4), armR(chin, 'up', 15, 0, [-0.3, 0.2, 0.3]), hand('R', 'chin')) },
     ]),
   );
 
-  const reachWall = P(lean(12), look(14, -6), armR([-0.1, 0.83, 0.4], 'down', 5, 20), grip('R', 8));
-  const grabWall = P(lean(12), look(14, -6), armR([-0.1, 0.81, 0.41], 'down', 5, 30), grip('R', 45));
-  const placeHand = P(lean(6), look(18, -10), armR([-0.24, 0.82, 0.27], 'down', 0, 25), grip('R', 40));
+  // Hand states through a tile action: reach (open, thumb drawn back) -> pinch (thumb pad meets
+  // the index and middle fingertips on the tile) -> hold (carrying) -> place -> release -> rest.
+  const reachWall = P(lean(12), look(14, -6), armR([-0.1, 0.83, 0.4], 'down', 5, 8), hand('R', 'reach'));
+  const grabWall = P(lean(12), look(14, -6), armR([-0.1, 0.81, 0.41], 'down', 5, 16), hand('R', 'pinch'));
+  const carry = P(lean(9), look(16, -8), armR([-0.17, 0.84, 0.33], 'down', 2, 26), hand('R', 'hold'));
+  const placeHand = P(lean(6), look(18, -10), armR([-0.24, 0.82, 0.27], 'down', 0, 25), hand('R', 'place'));
+  const letGo = P(lean(5), look(16, -8), armR([-0.24, 0.84, 0.25], 'down', 0, 12), hand('R', 'release'));
   clips.set(
     'draw',
     buildClip(rig, 'draw', [
       { t: 0, pose: P() },
       { t: 0.45, pose: reachWall },
       { t: 0.65, pose: grabWall },
+      { t: 0.85, pose: carry },
       { t: 1.0, pose: placeHand },
-      { t: 1.45, pose: P() },
+      { t: 1.15, pose: letGo },
+      { t: 1.5, pose: P() },
     ]),
   );
 
-  const pick = P(lean(6), look(18, 0), armR([-0.05, 0.85, 0.26], 'down', 5, 30), grip('R', 45));
-  const toss = P(lean(16), look(16, 0), armR([0.0, 0.82, 0.5], 'down', 0, 10), grip('R', 10));
-  const overWall = P(lean(12), look(17, 0), armR([-0.025, 0.9, 0.41], 'down', 0, 18), grip('R', 25));
+  const approach = P(lean(5), look(18, 0), armR([-0.1, 0.88, 0.26], 'down', 5, 8), hand('R', 'reach'));
+  const pick = P(lean(6), look(18, 0), armR([-0.05, 0.85, 0.26], 'down', 5, 16), hand('R', 'pinch'));
+  const overWall = P(lean(12), look(17, 0), armR([-0.025, 0.9, 0.41], 'down', 0, 18), hand('R', 'hold'));
+  const toss = P(lean(16), look(16, 0), armR([0.0, 0.82, 0.5], 'down', 0, 10), hand('R', 'place'));
+  const released = P(lean(15), look(16, 0), armR([0.0, 0.87, 0.48], 'down', 0, 0), hand('R', 'release'));
   clips.set(
     'discard',
     buildClip(rig, 'discard', [
       { t: 0, pose: P() },
+      { t: 0.18, pose: approach },
       { t: 0.3, pose: pick },
       // Arc over the own hand and wall rather than dragging through them.
       { t: 0.5, pose: overWall },
       { t: 0.7, pose: toss },
-      { t: 0.85, pose: toss },
+      { t: 0.85, pose: released },
       { t: 1.3, pose: P() },
     ]),
   );
 
   // Presents the meld on the meld row, just beyond the own hand and short of the wall;
   // elbows held high so the forearms clear the table rim.
-  const reveal = P(lean(10), look(14, 0), armR([-0.09, 0.845, 0.33], 'inward', 0, 10, REVEAL_POLE_R), armL([0.09, 0.845, 0.33], 'inward', 0, 10, REVEAL_POLE_L));
+  const reveal = P(
+    lean(10),
+    look(14, 0),
+    armR([-0.09, 0.845, 0.33], 'inward', 0, 10, REVEAL_POLE_R),
+    armL([0.09, 0.845, 0.33], 'inward', 0, 10, REVEAL_POLE_L),
+    hand('L', 'present'),
+    hand('R', 'present'),
+  );
   clips.set(
     'pong',
     buildClip(rig, 'pong', [
@@ -203,8 +223,8 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
     ]),
   );
 
-  const raise = P(lean(-2), look(-4, 0), armR([-0.14, 1.08, 0.24], 'down', 0, -10), grip('R', 85));
-  const slam = P(lean(12), look(16, 0), armR([-0.08, 0.8, 0.38], 'down', 0, 0), grip('R', 85));
+  const raise = P(lean(-2), look(-4, 0), armR([-0.14, 1.08, 0.24], 'down', 0, -10), hand('R', 'hold'));
+  const slam = P(lean(12), look(16, 0), armR([-0.08, 0.8, 0.38], 'down', 0, 0), hand('R', 'place'));
   clips.set(
     'kong',
     buildClip(rig, 'kong', [
@@ -216,8 +236,8 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
     ]),
   );
 
-  const armsUp = P(lean(-6), look(-12, 0), armR([-0.3, headY + 0.25, 0.12], 'up', 0), armL([0.3, headY + 0.25, 0.12], 'up', 0), grip('L', 70), grip('R', 70));
-  const armsUpHigh = P(lean(-8), look(-14, 0), armR([-0.32, headY + 0.3, 0.1], 'up', 0), armL([0.32, headY + 0.3, 0.1], 'up', 0), grip('L', 75), grip('R', 75));
+  const armsUp = P(lean(-6), look(-12, 0), armR([-0.3, headY + 0.25, 0.12], 'up', 0), armL([0.3, headY + 0.25, 0.12], 'up', 0), hand('L', 'fist'), hand('R', 'fist'));
+  const armsUpHigh = P(lean(-8), look(-14, 0), armR([-0.32, headY + 0.3, 0.1], 'up', 0), armL([0.32, headY + 0.3, 0.1], 'up', 0), hand('L', 'fist'), hand('R', 'fist'));
   clips.set(
     'win',
     buildClip(rig, 'win', [
@@ -228,12 +248,16 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
     ]),
   );
 
-  const slump = P(lean(-4), look(30, 0, 6), armR([-0.13, 0.64, 0.24], 'down', 15, 20), armL([0.13, 0.64, 0.24], 'down', -15, 20));
+  // Hands drop to the lap: just above the thighs (which rise with the seat height) and behind
+  // the table edge, whose underside is only a few centimetres above a tall sitter's lap.
+  const lapY = Math.max(0.64, p.hipsY + 0.05);
+  const lapZ = p.hipsY > 0.62 ? 0.16 : 0.24;
+  const slump = P(lean(-4), look(30, 0, 6), armR([-0.13, lapY, lapZ], 'down', 15, 20), armL([0.13, lapY, lapZ], 'down', -15, 20), hand('L', 'relaxed'), hand('R', 'relaxed'));
   clips.set(
     'lose',
     buildClip(rig, 'lose', [
       { t: 0, pose: slump },
-      { t: 2.5, pose: P(lean(-4), look(32, -4, 6), armR([-0.13, 0.64, 0.24], 'down', 15, 20), armL([0.13, 0.64, 0.24], 'down', -15, 20)) },
+      { t: 2.5, pose: P(lean(-4), look(32, -4, 6), armR([-0.13, lapY, lapZ], 'down', 15, 20), armL([0.13, lapY, lapZ], 'down', -15, 20), hand('L', 'relaxed'), hand('R', 'relaxed')) },
       { t: 5, pose: slump },
     ]),
   );

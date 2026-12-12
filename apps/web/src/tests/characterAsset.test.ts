@@ -2,7 +2,7 @@
  * Production character asset checks (Phase 03B): every character GLB in the roster, loaded
  * through the same three.js GLTFLoader + rig mapping the game uses, must
  *   - follow the skeleton contract (names, hierarchy, identity rest, facing, sides)
- *   - drive its optional finger joints from the procedural clips
+ *   - pose every finger joint (optional ring / little / tip joints included) from explicit hand poses
  *   - bake every clip, with arms and hands clear of the table and tiles at all four seats
  *   - sit on the chair (not float above it, not sink into it or the backrest), feet on the floor
  * and the four must be four different people, not one body re-dressed.
@@ -18,7 +18,8 @@ import { ANIMATION_NAMES } from '../animation/clipNames';
 import { AssetErrorBoundary } from '../characters/CharacterSlot';
 import { CHARACTERS, characterById, placeCharacter, postureFor } from '../characters/definitions';
 import { rigFromScene } from '../characters/gltfRig';
-import { FINGER_FOLLOWERS, FOLLOWER_WEIGHT, OPTIONAL_BONE_NAMES } from '../characters/rigMapping';
+import { FINGER_FOLLOWERS, OPTIONAL_BONE_NAMES } from '../characters/rigMapping';
+import { HAND_POSES, handRotations, scaleHand } from '../animation/handPoses';
 import { BONE_NAMES, BONE_PARENTS } from '../characters/skeleton';
 import { tableContactEnv } from '../characters/tableContacts';
 import { reportHits, scanCharacter } from './collisionScan';
@@ -78,29 +79,40 @@ for (const { id, file } of CAST) {
       }
     });
 
-    it('bakes every clip and drives the optional finger joints', async () => {
+    it('bakes every clip and poses every finger joint from explicit hand poses', async () => {
       const gltf = await gltfPromise;
       const { rig } = rigFromScene(cloneSkinned(gltf.scene));
-      const clips = buildClipLibrary(rig!, postureFor(def, true), tableContactEnv(def));
+      const posture = postureFor(def, true);
+      const clips = buildClipLibrary(rig!, posture, tableContactEnv(def));
       for (const name of ANIMATION_NAMES) expect(clips.get(name), name).toBeDefined();
       const idle = clips.get('idle')!;
       const tracks = new Set(idle.tracks.map((t) => t.name));
       for (const name of BONE_NAMES) expect(tracks.has(`${name}.quaternion`), name).toBe(true);
-      for (const [follower, driver] of Object.entries(FINGER_FOLLOWERS)) {
-        const f = idle.tracks.find((t) => t.name === `${follower}.quaternion`);
-        const d = idle.tracks.find((t) => t.name === `${driver}.quaternion`);
-        expect(f, follower).toBeDefined();
-        // Each key is the driver's rotation scaled by the follower weight (slerp from identity).
-        const wt = FOLLOWER_WEIGHT[follower] ?? 1;
-        for (let k = 0; k < f!.values.length; k += 4) {
-          const qd = new THREE.Quaternion().fromArray(d!.values, k);
-          const expected = new THREE.Quaternion().slerp(qd, wt);
-          expect(new THREE.Quaternion().fromArray(f!.values, k).angleTo(expected), follower).toBeLessThan(1e-3);
+      // Every optional finger joint (ring, little, fingertips) is animated, and at rest it holds
+      // exactly the authored resting hand pose of this character (animation/handPoses.ts).
+      const restKey = (bone: string) => {
+        const t = idle.tracks.find((x) => x.name === `${bone}.quaternion`);
+        expect(t, bone).toBeDefined();
+        return new THREE.Quaternion().fromArray(t!.values, 0);
+      };
+      for (const side of ['L', 'R'] as const) {
+        const pose = scaleHand(HAND_POSES[(side === 'L' ? posture.restHandL : posture.restHandR) ?? 'restTable'], posture.restHandFlex ?? 1);
+        for (const [bone, e] of Object.entries(handRotations(side, pose))) {
+          if (!(bone in FINGER_FOLLOWERS) && !(BONE_NAMES as readonly string[]).includes(bone)) continue;
+          const want = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(e.map((v) => (v * Math.PI) / 180) as [number, number, number]), 'XYZ'));
+          expect(restKey(bone).angleTo(want), bone).toBeLessThan(1e-3);
         }
+        // A natural resting hand curls progressively from the index to the little finger.
+        expect(restKey(`Pinky1_${side}`).angleTo(new THREE.Quaternion()), side).toBeGreaterThan(restKey(`Index1_${side}`).angleTo(new THREE.Quaternion()));
       }
-      // Relaxed fingers are curled at rest, so the ring finger is too.
-      const ring = idle.tracks.find((t) => t.name === 'Ring1_L.quaternion')!;
-      expect(new THREE.Quaternion().fromArray(ring.values, 0).angleTo(new THREE.Quaternion())).toBeGreaterThan(0.05);
+      // Holding a tile: the thumb is rolled round toward the fingertips (opposition), which the
+      // old single-angle curl never did.
+      const discard = clips.get('discard')!;
+      const th = discard.tracks.find((x) => x.name === 'Thumb1_R.quaternion')!;
+      const i = th.times.findIndex((t) => Math.abs(t - 0.3) < 1e-6);
+      expect(i, 'pinch key').toBeGreaterThanOrEqual(0);
+      const twist = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().fromArray(th.values, i * 4), 'XYZ');
+      expect(Math.abs(twist.y), 'thumb opposition roll').toBeGreaterThan((30 * Math.PI) / 180);
     });
 
     it('sits on the chair with feet on the floor, without sinking into the seat or backrest', async () => {
