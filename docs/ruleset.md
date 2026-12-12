@@ -74,8 +74,10 @@ Known disagreements and the HKOS_V1 choice:
 - **R-WALL-3, exhaustion:** if the player to move must make a normal draw and only 14 or fewer
   tiles remain, the hand ends as an exhaustive draw (流局).
 - **R-WALL-4:** a replacement draw is possible while at least one wall tile remains. If it is
-  impossible (wall empty), the hand ends as an exhaustive draw. In practice this cannot happen,
-  because the four kongs and eight bonus tiles need at most 12 replacements.
+  impossible (wall empty), the hand ends as an exhaustive draw. This is rare but reachable by legal
+  play: kongs are not capped at four per hand, and a replacement draw keeps drawing past bonus
+  tiles. *(Corrected in Phase 03A.1: an earlier note here said it could not happen. The rule itself
+  is unchanged; see the R-WALL-4 test.)*
 - **R-DEAL-1:** The deal draws from the head: three rounds of 4 tiles per player, starting with the
   dealer, then 1 tile each, then 1 extra tile for the dealer. The dealer holds 14 tiles and the
   others 13. *(MJT part 3)*

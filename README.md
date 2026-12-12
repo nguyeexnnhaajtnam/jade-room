@@ -20,9 +20,9 @@ their own character's shoulder.
 - **Points only.** There is no real-money play of any kind.
 
 > **Status:** see [Known limitations](#known-limitations) and the rules compliance matrix in
-> [docs/testing.md](docs/testing.md). 48 of 49 rule IDs have passing automated tests; R-WALL-4 is
-> implemented but unreachable by legal play, so it has no test. HKOS_V1 is therefore not claimed as
-> fully compliant. **Tile art, textures, sounds and the room are
+> [docs/testing.md](docs/testing.md). All 49 rule IDs in the specification have passing automated tests
+> (R-WALL-4 since Phase 03A.1). HKOS_V1 is still **not** claimed as fully compliant: the ruleset
+> leaves out several common rules (ruleset §12), and the tests check this specification only. **Tile art, textures, sounds and the room are
 > procedurally generated placeholders** ([docs/ASSET_PIPELINE.md](docs/ASSET_PIPELINE.md)). All four
 > characters are production GLBs built by [tools/asset-pipeline](tools/asset-pipeline/README.md); the
 > lineup is **awaiting visual approval** ([docs/review/characters](docs/review/characters/README.md)).
@@ -271,8 +271,8 @@ character. The asset contract is in [docs/ASSET_PIPELINE.md](docs/ASSET_PIPELINE
 ## Known limitations
 
 **Multiplayer, rules and operations**
-- **HKOS_V1 compliance:** 48 of 49 rule IDs have automated tests. R-WALL-4 (replacement draw from an
-  empty wall) is implemented but cannot be reached by legal play, so it is untested.
+- **HKOS_V1 compliance:** all 49 rule IDs have automated tests. Full compliance is not claimed (see
+  the unsupported rules below and docs/testing.md).
 - **Unsupported rules** (ruleset §12):
   - False-win penalties (impossible, because illegal wins are rejected).
   - Responsibility (包) rules.

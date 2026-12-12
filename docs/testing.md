@@ -126,7 +126,7 @@ when a passing automated test is listed here. Abbreviations:
 | R-WALL-1 | ✅ (see note 1) | engine "rejects a wall that is not a permutation …"; rng "shuffled returns a permutation …" |
 | R-WALL-2 | ✅ | engine "exhaustive draw leaves the dead wall …"; rules "HKOS_V1 defaults match the specification" |
 | R-WALL-3 | ✅ | rules "R-WALL-3: if nobody claims the last discard …"; engine "exhaustive draw leaves the dead wall …" |
-| R-WALL-4 | ⚠️ no test | Implemented (`replacementDraw` returns `null` → `endExhaustive`). It cannot be reached by legal play: at most 12 replacement draws against a 14-tile dead wall. A reachable test would need a corrupted state. |
+| R-WALL-4 | ✅ | rules "R-WALL-4: when a replacement draw finds the wall empty, the hand ends in an exhaustive draw" (reached by **legal play** from a controlled wall: 7 kongs after the last live draw, then 8 bonus tiles); rules "a kong is not offered at all once the wall is empty" (guard). A mutation check, removing the `endExhaustive` call, makes the first test fail. The old note "cannot be reached by legal play" was wrong |
 | R-DEAL-1 | ✅ | engine "deals 14 to the dealer and 13 to the others …" |
 | R-DEAL-2 | ✅ | engine "R-DEAL-2: replaces bonus tiles dealt into a hand from the tail" |
 | R-TURN-1 | ✅ | rules "R-TURN-1 …" |
@@ -174,8 +174,7 @@ the shuffle is a permutation. That production code uses `secureRng` is checked b
 only: `createGameServer` falls back to `secureRng()` when no `rng` is injected, in
 `apps/server/src/server.ts`.
 
-**Summary:** 48 of 49 rule IDs have a passing automated test. R-WALL-4 is implemented but
-cannot be reached by legal play, so it has no test. HKOS_V1 is therefore **not** claimed to be
+**Summary:** all 49 rule IDs have a passing automated test. HKOS_V1 is still **not** claimed to be
 fully compliant. The explicit exclusions are listed in `ruleset.md` §12.
 
 ## Multiplayer and security properties

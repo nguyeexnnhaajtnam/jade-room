@@ -1,6 +1,6 @@
 /** Remaining HKOS_V1 rules from docs/ruleset.md that need their own tests (see docs/testing.md matrix). */
 import { describe, expect, it } from 'vitest';
-import { HKOS_V1, TILE_COUNT, allTileIds, isBonus, isFlower, isSeason, kindOf, parseKinds } from '@jade/rules-hkos';
+import { HKOS_V1, PLAYING_KINDS, TILE_COUNT, allTileIds, isBonus, isFlower, isSeason, kindCode, kindOf, parseKinds } from '@jade/rules-hkos';
 import type { Seat } from '@jade/shared';
 import { checkInvariants, legalActionsFor, liveWallCount, reduce, seatWindOf, type MatchState } from '../src';
 import { auto, ok, start, tileIn } from './helpers';
@@ -103,6 +103,93 @@ describe('claims at the end of the wall (R-CLAIM-6, R-WALL-3)', () => {
     s = ok(s, { type: 'DISCARD_TILE', seat: 0, tile: tileIn(s, 0, 'Rd') }).state;
     s = auto(passAll(s));
     expect(s.phase).toMatchObject({ type: 'handEnded', outcome: { type: 'exhaustive' } });
+  });
+});
+
+describe('replacement draw from an empty wall (R-WALL-4)', () => {
+  /**
+   * Reached by legal play only, from a controlled wall. Nobody claims anything for the first 76
+   * live draws. Seat 1 makes the last live draw (the 77th; dead wall = 14 tiles left) and declares
+   * four concealed kongs. It discards 5s, which seat 2 takes as an exposed kong, and seat 2 then
+   * declares two concealed kongs. Seven kongs need seven replacement draws. The dead wall holds
+   * six playable tiles and all eight bonus tiles, so the seventh replacement draw exposes the eight
+   * bonus tiles one after another (R-TURN-2) and then finds the wall empty.
+   */
+  function sevenKongsAfterTheLiveWall(): MatchState {
+    const hands = { 1: '1111m 2222m 3333m 9p', 2: '555s 6666s 7777s E S' } as const;
+    const tail = ['9p', '9p', '5s', 'W', 'N', 'Wd'];
+    // Every remaining playable tile goes to the live wall or the two unspecified hands; the 77th
+    // (last) live draw is seat 1's fourth 9p.
+    const left = new Map<number, number>();
+    for (let k = 0; k < PLAYING_KINDS; k++) left.set(k, 4);
+    for (const k of [...parseKinds(hands[1]), ...parseKinds(hands[2]), ...tail.flatMap((t) => parseKinds(t))]) left.set(k, left.get(k)! - 1);
+    const pool = [...left].flatMap(([k, n]) => Array<string>(n).fill(kindCode(k)));
+    const nine = pool.indexOf('9p');
+    pool.splice(nine, 1);
+    expect(pool.indexOf('9p')).toBe(-1);
+    const draws = [...pool.slice(0, 76), '9p'];
+    let s = start({ dealer: 0, hands, draws, tail });
+    expect(liveWallCount(s)).toBe(77);
+
+    // 76 draws: each player discards what it drew (the dealer its first tile); every claim is passed.
+    s = ok(s, { type: 'DISCARD_TILE', seat: 0, tile: s.seats[0]!.hand[0]! }).state;
+    for (let n = 1; n <= 76; n++) {
+      s = auto(passAll(s));
+      const p = s.phase;
+      if (p.type !== 'selfAction' || p.drawn === null) throw new Error(`draw ${n}: expected a drawn tile, got ${p.type}`);
+      s = ok(s, { type: 'DISCARD_TILE', seat: p.seat, tile: p.drawn }).state;
+    }
+    s = auto(passAll(s));
+    expect(s.phase).toMatchObject({ type: 'selfAction', seat: 1, source: 'draw' });
+    expect(liveWallCount(s)).toBe(0);
+    expect(s.wall.length).toBe(HKOS_V1.deadWallSize);
+    return s;
+  }
+
+  const legalKong = (s: MatchState, seat: Seat, mode: string, kind?: number) =>
+    legalActionsFor(s, seat).some((a) => a.type === 'DECLARE_KONG' && a.mode === mode && (kind === undefined || a.kind === kind));
+
+  it('R-WALL-4: when a replacement draw finds the wall empty, the hand ends in an exhaustive draw', () => {
+    let s = sevenKongsAfterTheLiveWall();
+    for (const k of ['1m', '2m', '3m', '9p']) {
+      const kind = parseKinds(k)[0]!;
+      expect(legalKong(s, 1, 'concealed', kind), `concealed kong ${k} is legal`).toBe(true);
+      s = ok(s, { type: 'DECLARE_KONG', seat: 1, mode: 'concealed', kind }).state;
+    }
+    expect(s.seats[1]!.melds).toHaveLength(4);
+    s = ok(s, { type: 'DISCARD_TILE', seat: 1, tile: tileIn(s, 1, '5s') }).state;
+    expect(s.phase).toMatchObject({ type: 'claimWindow', from: 1 });
+    expect(legalKong(s, 2, 'exposed')).toBe(true);
+    for (const seat of [0, 3] as Seat[]) if (s.phase.type === 'claimWindow' && s.phase.options[seat]) s = ok(s, { type: 'PASS', seat }).state;
+    s = ok(s, { type: 'DECLARE_KONG', seat: 2, mode: 'exposed' }).state;
+    const six = parseKinds('6s')[0]!;
+    expect(legalKong(s, 2, 'concealed', six)).toBe(true);
+    s = ok(s, { type: 'DECLARE_KONG', seat: 2, mode: 'concealed', kind: six }).state;
+
+    // Only the eight bonus tiles are left; the seventh kong is still legal (the wall is not empty).
+    expect(s.wall.length).toBe(8);
+    expect(s.wall.every((t) => isBonus(kindOf(t)))).toBe(true);
+    const seven = parseKinds('7s')[0]!;
+    expect(legalKong(s, 2, 'concealed', seven)).toBe(true);
+    const r = ok(s, { type: 'DECLARE_KONG', seat: 2, mode: 'concealed', kind: seven });
+
+    expect(r.state.wall).toHaveLength(0);
+    expect(r.state.phase).toMatchObject({ type: 'handEnded', outcome: { type: 'exhaustive' } });
+    expect(r.events.filter((e) => e.type === 'bonusExposed')).toHaveLength(8);
+    expect(r.events.at(-1)).toEqual({ type: 'exhaustiveDraw' });
+    expect(r.state.seats[2]!.bonus).toHaveLength(8);
+    expect(checkInvariants(r.state)).toBeNull();
+  });
+
+  it('a kong is not offered at all once the wall is empty (kongOptions guard)', () => {
+    let s = sevenKongsAfterTheLiveWall();
+    // Same position, but compressed: the whole dead wall already taken (moved to seat 3's discards).
+    const seats = s.seats.map((x, i) => (i === 3 ? { ...x, discards: [...x.discards, ...s.wall] } : x));
+    s = { ...s, wall: [], seats };
+    expect(checkInvariants(s)).toBeNull();
+    expect(legalActionsFor(s, 1).some((a) => a.type === 'DECLARE_KONG')).toBe(false);
+    const r = reduce(s, { type: 'DECLARE_KONG', seat: 1, mode: 'concealed', kind: parseKinds('1m')[0]! });
+    expect(r.ok).toBe(false);
   });
 });
 
