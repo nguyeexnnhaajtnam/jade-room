@@ -1,0 +1,148 @@
+{
+  "description": "Shared art direction for every Jade Room character: one skin, eye, brow and hair treatment, one atlas layout and one shading model, so the four characters read as one cast under the parlour lights. Character recipes name this file in \"extends\" and override only what is theirs (face and body targets, skin tone, hair colour, clothing). Merge rules: jr_common.deep_merge.",
+  "rig": "game_engine",
+  "boneMap": "bone_map.game_engine.json",
+  "assets": {
+    "eyes": "high-poly",
+    "eyeMaterial": "brown",
+    "eyelashes": "eyelashes01"
+  },
+  "materialGroups": {
+    "skin": {
+      "size": 2048,
+      "members": {
+        "body": {
+          "look": "skin",
+          "rect": [
+            0,
+            0,
+            0.875,
+            0.875
+          ]
+        },
+        "eyes": {
+          "look": "eyes",
+          "rect": [
+            0.875,
+            0.875,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "hair": {
+      "size": 1024,
+      "members": {
+        "hair": {
+          "look": "hair",
+          "rect": [
+            0,
+            0.25,
+            1,
+            1
+          ]
+        },
+        "eyebrows": {
+          "look": "brows",
+          "rect": [
+            0,
+            0,
+            0.5,
+            0.25
+          ]
+        },
+        "eyelashes": {
+          "look": "brows",
+          "rect": [
+            0.5,
+            0,
+            1,
+            0.25
+          ]
+        }
+      }
+    }
+  },
+  "looks": {
+    "skin": {
+      "softenRadius": 3,
+      "keepDetail": 0.35,
+      "hsv": [
+        0.5,
+        1.05,
+        0.98
+      ],
+      "tint": [
+        0.98,
+        0.86,
+        0.76
+      ],
+      "ao": {
+        "distance": 0.05,
+        "strength": 0.45,
+        "tint": [
+          0.85,
+          0.55,
+          0.45
+        ],
+        "onlyLocal": true
+      },
+      "roughness": 0.55,
+      "roughnessNoise": {
+        "scale": 60,
+        "amount": 0.08
+      }
+    },
+    "eyes": {
+      "dropTransparentFaces": true,
+      "hsv": [
+        0.5,
+        0.55,
+        0.62
+      ],
+      "tint": [
+        0.72,
+        0.68,
+        0.64
+      ],
+      "roughness": 0.15
+    },
+    "hair": {
+      "hsv": [
+        0.5,
+        0.25,
+        0.22
+      ],
+      "tint": [
+        0.75,
+        0.78,
+        0.85
+      ],
+      "roughness": 0.62,
+      "ao": {
+        "distance": 0.05,
+        "strength": 0.35
+      },
+      "alphaCutout": true
+    },
+    "brows": {
+      "hsv": [
+        0.5,
+        0,
+        0.15
+      ],
+      "alphaCutout": true,
+      "roughness": 0.7,
+      "alphaGain": 1.8
+    }
+  },
+  "groupsShading": {
+    "skin": {
+      "specular": 0.45
+    },
+    "hair": {
+      "specular": 0.25
+    }
+  }
+}

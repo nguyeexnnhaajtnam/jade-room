@@ -1,0 +1,164 @@
+{
+  "id": "mr_cheung",
+  "displayName": "Mr. Cheung",
+  "extends": "style",
+  "brief": "Hong Kong businessman, late forties: tall, broad-shouldered, upright; square jaw, straight brows set low, narrow composed eyes, slicked-back black hair with grey at the temples. Dark vintage suit, white shirt, tie, black monk-strap shoes. 1990s Hong Kong.",
+  "macro": {
+    "gender": 1,
+    "age": 0.68,
+    "muscle": 0.55,
+    "weight": 0.5,
+    "height": 0.64,
+    "proportions": 0.8,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.9,
+      "caucasian": 0.1,
+      "african": 0
+    }
+  },
+  "targets": {
+    "head-square": 0.4,
+    "head-rectangular": 0.15,
+    "chin-prominent-incr": 0.3,
+    "chin-width-incr": 0.2,
+    "chin-bones-incr": 0.3,
+    "l-cheek-bones-incr": 0.25,
+    "r-cheek-bones-incr": 0.25,
+    "l-cheek-volume-decr": 0.2,
+    "r-cheek-volume-decr": 0.2,
+    "nose-hump-incr": 0.2,
+    "nose-scale-vert-incr": 0.15,
+    "nose-point-width-decr": 0.15,
+    "nose-trans-forward": 0.1,
+    "mouth-scale-horiz-incr": 0.05,
+    "mouth-upperlip-volume-decr": 0.2,
+    "mouth-angles-down": 0.08,
+    "eyebrows-trans-down": 0.25,
+    "eyebrows-angle-down": 0.1,
+    "l-eye-height2-decr": 0.2,
+    "r-eye-height2-decr": 0.2,
+    "l-eye-bag-incr": 0.3,
+    "r-eye-bag-incr": 0.3,
+    "forehead-scale-vert-incr": 0.1,
+    "neck-scale-horiz-incr": 0.1,
+    "torso-vshape-incr": 0.25,
+    "measure-shoulder-dist-incr": 0.2,
+    "head-age-incr": 0.45,
+    "mouth-laugh-lines-in": 0.35
+  },
+  "assets": {
+    "skin": "middleage_asian_male",
+    "eyebrows": "eyebrow003",
+    "hair": "elvs_grump_hair",
+    "clothes": [
+      "male_elegantsuit01",
+      "mindfront_shoes_monk_strap_male"
+    ]
+  },
+  "materialGroups": {
+    "cloth": {
+      "size": 2048,
+      "normal": true,
+      "members": {
+        "cloth:male_elegantsuit01": {
+          "look": "suit",
+          "rect": [
+            0,
+            0.25,
+            1,
+            1
+          ]
+        },
+        "cloth:mindfront_shoes_monk_strap_male": {
+          "look": "shoes",
+          "rect": [
+            0,
+            0,
+            0.5,
+            0.25
+          ]
+        }
+      }
+    }
+  },
+  "looks": {
+    "skin": {
+      "hsv": [
+        0.5,
+        1.0,
+        0.97
+      ],
+      "tint": [
+        0.97,
+        0.86,
+        0.77
+      ],
+      "socks": {
+        "belowZ": 0.17,
+        "fade": 0.02,
+        "color": [
+          0.025,
+          0.025,
+          0.03
+        ]
+      }
+    },
+    "hair": {
+      "hsv": [
+        0.5,
+        0.2,
+        0.16
+      ],
+      "roughness": 0.45
+    },
+    "suit": {
+      "hsv": [
+        0.5,
+        0.6,
+        0.85
+      ],
+      "weave": 500,
+      "weaveStrength": 0.04,
+      "ao": {
+        "distance": 0.08,
+        "strength": 0.5
+      },
+      "roughness": 0.7,
+      "roughnessNoise": {
+        "scale": 80,
+        "amount": 0.05
+      }
+    },
+    "shoes": {
+      "hsv": [
+        0.5,
+        0.2,
+        0.2
+      ],
+      "roughness": 0.3,
+      "roughnessNoise": {
+        "scale": 30,
+        "amount": 0.08
+      },
+      "ao": {
+        "distance": 0.03,
+        "strength": 0.3
+      }
+    },
+    "brows": {
+      "hsv": [
+        0.5,
+        0.0,
+        0.14
+      ],
+      "alphaGain": 2.2
+    }
+  },
+  "decimate": {
+    "cloth:male_elegantsuit01": 0.45,
+    "hair": 0.45,
+    "cloth:mindfront_shoes_monk_strap_male": 0.35
+  }
+}

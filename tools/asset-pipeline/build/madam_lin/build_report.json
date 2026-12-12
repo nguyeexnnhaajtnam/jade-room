@@ -1,0 +1,122 @@
+{
+  "character": "madam_lin",
+  "recipe": "D:\\jaderoom\\tools\\asset-pipeline\\config\\madam_lin.json",
+  "rig": {
+    "arms": {
+      "l": {
+        "upperarm_deg": 35.18081201840203,
+        "lowerarm_l_deg": 38.70361868661951,
+        "hand_l_deg": 13.971059739707288,
+        "twist_deg": 0.6418237498488493,
+        "hand_dir": [
+          0.139,
+          0.0,
+          -0.99
+        ]
+      },
+      "r": {
+        "upperarm_deg": 35.18081201840203,
+        "lowerarm_r_deg": 38.70361868661951,
+        "hand_r_deg": 13.971059739707288,
+        "twist_deg": -0.6418237498488493,
+        "hand_dir": [
+          -0.139,
+          0.0,
+          -0.99
+        ]
+      }
+    },
+    "generated": {
+      "cheongsam": {
+        "verts": 3776,
+        "tris": 7424,
+        "rings": 57,
+        "capZ": 1.149,
+        "hemZ": 0.476,
+        "collarTopZ": 1.311,
+        "bones": [
+          "clavicle_l",
+          "clavicle_r",
+          "neck_01",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "thigh_l",
+          "thigh_r",
+          "upperarm_l",
+          "upperarm_r"
+        ]
+      },
+      "jade_bangle": {
+        "tris": 512,
+        "radii": [
+          0.0353,
+          0.0326
+        ]
+      }
+    },
+    "fitted": {
+      "madam_lin_cloth_cheongsam": 541,
+      "madam_lin_cloth_toigo_ballet_flats": 2432
+    },
+    "coveredVerts": 4336,
+    "visibleKept": 1182,
+    "hiddenVertsDeleted": 9039,
+    "decimated": {
+      "madam_lin_cloth_toigo_ballet_flats": [
+        8960,
+        2240
+      ]
+    },
+    "rename": {
+      "bones": 52,
+      "dropped": [
+        "Root"
+      ]
+    }
+  },
+  "materials": {
+    "skin": {
+      "object": "madam_lin_skin",
+      "tris": 20510,
+      "size": 2048,
+      "alpha": false,
+      "files": {
+        "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\skin_albedo.png",
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\skin_orm.png"
+      }
+    },
+    "hair": {
+      "object": "madam_lin_hair",
+      "tris": 3237,
+      "size": 1024,
+      "alpha": true,
+      "files": {
+        "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\hair_albedo.png",
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\hair_orm.png"
+      }
+    },
+    "cloth": {
+      "object": "madam_lin_cloth",
+      "tris": 10176,
+      "size": 2048,
+      "alpha": false,
+      "files": {
+        "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\cloth_albedo.png",
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\textures\\cloth_orm.png"
+      }
+    }
+  },
+  "export": {
+    "glb": "D:\\jaderoom\\tools\\asset-pipeline\\build\\madam_lin\\madam_lin_raw.glb",
+    "bytes": 8184848,
+    "meshes": {
+      "madam_lin_cloth": 10176,
+      "madam_lin_hair": 3237,
+      "madam_lin_skin": 20510
+    },
+    "bones": 52,
+    "triangles": 33923
+  }
+}

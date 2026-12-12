@@ -1,0 +1,214 @@
+{
+  "id": "madam_lin",
+  "displayName": "Madam Lin",
+  "extends": "style",
+  "brief": "Elegant Hong Kong woman in her mid-forties: slender, upright, long neck, oval face with high cheekbones and arched brows, dark hair in a styled 1950s-60s updo. Burgundy silk cheongsam with gold piping and frog closures, sheer stockings, black flats, one jade bangle. 1990s Hong Kong.",
+  "macro": {
+    "gender": 0,
+    "age": 0.66,
+    "muscle": 0.4,
+    "weight": 0.42,
+    "height": 0.48,
+    "proportions": 0.8,
+    "cupsize": 0.45,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.93,
+      "caucasian": 0.07,
+      "african": 0
+    }
+  },
+  "targets": {
+    "head-oval": 0.5,
+    "head-fat-decr": 0.25,
+    "chin-prominent-incr": 0.1,
+    "chin-width-decr": 0.15,
+    "l-cheek-bones-incr": 0.35,
+    "r-cheek-bones-incr": 0.35,
+    "l-cheek-volume-decr": 0.2,
+    "r-cheek-volume-decr": 0.2,
+    "nose-point-width-decr": 0.2,
+    "nose-scale-horiz-decr": 0.1,
+    "nose-hump-decr": 0.1,
+    "mouth-cupidsbow-incr": 0.3,
+    "mouth-upperlip-volume-incr": 0.1,
+    "mouth-scale-horiz-decr": 0.05,
+    "l-eye-eyefold-angle-up": 0.25,
+    "r-eye-eyefold-angle-up": 0.25,
+    "l-eye-corner1-up": 0.2,
+    "r-eye-corner1-up": 0.2,
+    "eyebrows-angle-up": 0.3,
+    "eyebrows-trans-up": 0.1,
+    "neck-scale-vert-incr": 0.2,
+    "neck-scale-horiz-decr": 0.1,
+    "measure-waist-circ-decr": 0.25
+  },
+  "assets": {
+    "skin": "middleage_asian_female",
+    "eyebrows": "eyebrow010",
+    "eyelashes": "eyelashes02",
+    "hair": "elvs_50s_updo",
+    "clothes": [
+      "toigo_ballet_flats"
+    ]
+  },
+  "generated": [
+    {
+      "type": "cheongsam",
+      "name": "cheongsam",
+      "hemAboveKnee": 0.03,
+      "ease": 0.007,
+      "segments": 64,
+      "ringSpacing": 0.015,
+      "collarHeight": 0.042,
+      "textureSize": 2048,
+      "pattern": {
+        "color": [
+          0.3,
+          0.035,
+          0.065
+        ],
+        "motifColor": [
+          0.37,
+          0.05,
+          0.085
+        ],
+        "pipingColor": [
+          0.52,
+          0.38,
+          0.17
+        ],
+        "motifPitch": 0.07,
+        "pipingWidth": 0.004
+      },
+      "underarmDrop": 0.13,
+      "capBelowShoulder": 0.045
+    },
+    {
+      "type": "bangle",
+      "name": "jade_bangle",
+      "side": "l",
+      "aboveWrist": 0.03,
+      "gap": 0.009,
+      "tube": 0.0055
+    }
+  ],
+  "materialGroups": {
+    "cloth": {
+      "size": 2048,
+      "members": {
+        "cloth:cheongsam": {
+          "look": "silk",
+          "rect": [
+            0,
+            0.25,
+            1,
+            1
+          ]
+        },
+        "cloth:toigo_ballet_flats": {
+          "look": "shoes",
+          "rect": [
+            0,
+            0,
+            0.5,
+            0.25
+          ]
+        },
+        "cloth:jade_bangle": {
+          "look": "jade",
+          "rect": [
+            0.5,
+            0,
+            0.625,
+            0.125
+          ]
+        }
+      }
+    }
+  },
+  "looks": {
+    "skin": {
+      "hsv": [
+        0.5,
+        1.0,
+        1.0
+      ],
+      "tint": [
+        0.99,
+        0.88,
+        0.8
+      ],
+      "socks": {
+        "belowZ": 0.56,
+        "fade": 0.04,
+        "amount": 0.3,
+        "color": [
+          0.16,
+          0.11,
+          0.09
+        ]
+      }
+    },
+    "hair": {
+      "hsv": [
+        0.5,
+        0.3,
+        0.18
+      ],
+      "roughness": 0.5
+    },
+    "brows": {
+      "hsv": [
+        0.5,
+        0.0,
+        0.2
+      ]
+    },
+    "silk": {
+      "weave": 600,
+      "weaveStrength": 0.035,
+      "ao": {
+        "distance": 0.08,
+        "strength": 0.45,
+        "tint": [
+          0.8,
+          0.6,
+          0.6
+        ]
+      },
+      "roughness": 0.42,
+      "roughnessNoise": {
+        "scale": 60,
+        "amount": 0.06
+      },
+      "bump": {
+        "scale": 600,
+        "strength": 0.03
+      }
+    },
+    "shoes": {
+      "hsv": [
+        0.5,
+        0.2,
+        0.25
+      ],
+      "roughness": 0.45,
+      "ao": {
+        "distance": 0.03,
+        "strength": 0.3
+      }
+    },
+    "jade": {
+      "color": [
+        0.12,
+        0.38,
+        0.26
+      ],
+      "roughness": 0.18
+    }
+  },
+  "decimate": {
+    "cloth:toigo_ballet_flats": 0.25
+  }
+}

@@ -1,0 +1,153 @@
+[
+  {
+    "role": "skin",
+    "asset": "middleage_asian_female",
+    "file": "middleage_asian_female.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "middleage_asian_female",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyes",
+    "asset": "high-poly",
+    "file": "high-poly.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "high-poly",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyebrows",
+    "asset": "eyebrow010",
+    "file": "eyebrow010.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyebrow010",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyelashes",
+    "asset": "eyelashes02",
+    "file": "eyelashes02.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyelashes02",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "hair",
+    "asset": "elvs_50s_updo",
+    "file": "elvs_50s_updo.mhclo",
+    "header": {
+      "author": "Elvaerwyn",
+      "license": "CC_by",
+      "homepage": "http://www.makehuman.org/"
+    },
+    "pack": {
+      "pack": "hair02",
+      "entry": "elvs_50s_updo",
+      "author": "Elvaerwyn",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/2001",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyeMaterial",
+    "asset": "materials",
+    "file": "brown.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": null,
+    "licenseStatus": "header-only"
+  },
+  {
+    "role": "clothes",
+    "asset": "toigo_ballet_flats",
+    "file": "toigo_ballet_flats.mhclo",
+    "header": {
+      "author": "MRT",
+      "license": "CC0",
+      "homepage": "http://www.makehuman.org/"
+    },
+    "pack": {
+      "pack": "shoes01",
+      "entry": "toigo_ballet_flats",
+      "author": "MargaretToigo",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org/node/1734",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "generated",
+    "asset": "cheongsam",
+    "type": "cheongsam",
+    "licenseStatus": "project",
+    "header": {
+      "license": "project source",
+      "author": "Jade Room asset pipeline"
+    },
+    "pack": null,
+    "generator": "tools/asset-pipeline/blender/garments.py"
+  },
+  {
+    "role": "generated",
+    "asset": "jade_bangle",
+    "type": "bangle",
+    "licenseStatus": "project",
+    "header": {
+      "license": "project source",
+      "author": "Jade Room asset pipeline"
+    },
+    "pack": null,
+    "generator": "tools/asset-pipeline/blender/garments.py"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "name": "@jade/game-protocol",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@jade/shared": "*", "@jade/rules-hkos": "*", "@jade/game-engine": "*", "zod": "^3.25.0" }
+}

@@ -1,0 +1,150 @@
+{
+  "capturedAt": "2026-12-11T19:12:43.010Z",
+  "viewport": "1280x800",
+  "shots": [
+    "ah_kit/standing_front.png",
+    "ah_kit/standing_threequarter.png",
+    "ah_kit/standing_side.png",
+    "ah_kit/standing_rear.png",
+    "ah_kit/standing_face.png",
+    "ah_kit/seated_idle_front.png",
+    "ah_kit/seated_idle_profile.png",
+    "ah_kit/tile_interaction.png",
+    "uncle_wah/standing_front.png",
+    "uncle_wah/standing_threequarter.png",
+    "uncle_wah/standing_side.png",
+    "uncle_wah/standing_rear.png",
+    "uncle_wah/standing_face.png",
+    "uncle_wah/seated_idle_front.png",
+    "uncle_wah/seated_idle_profile.png",
+    "uncle_wah/tile_interaction.png",
+    "madam_lin/standing_front.png",
+    "madam_lin/standing_threequarter.png",
+    "madam_lin/standing_side.png",
+    "madam_lin/standing_rear.png",
+    "madam_lin/standing_face.png",
+    "madam_lin/seated_idle_front.png",
+    "madam_lin/seated_idle_profile.png",
+    "madam_lin/tile_interaction.png",
+    "mr_cheung/standing_front.png",
+    "mr_cheung/standing_threequarter.png",
+    "mr_cheung/standing_side.png",
+    "mr_cheung/standing_rear.png",
+    "mr_cheung/standing_face.png",
+    "mr_cheung/seated_idle_front.png",
+    "mr_cheung/seated_idle_profile.png",
+    "mr_cheung/tile_interaction.png",
+    "group/lineup_front.png",
+    "group/lineup_threequarter.png",
+    "group/seated_table_room.png",
+    "group/seated_table_overview.png",
+    "gameplay/seat0_ah_kit_third_person.png",
+    "gameplay/seat1_uncle_wah_third_person.png",
+    "gameplay/seat2_madam_lin_third_person.png",
+    "gameplay/seat3_mr_cheung_third_person.png",
+    "gameplay/tactical_camera.png",
+    "gameplay/hands_tiles_ah_kit.png",
+    "gameplay/hands_tiles_uncle_wah.png",
+    "gameplay/hands_tiles_madam_lin.png",
+    "gameplay/hands_tiles_mr_cheung.png",
+    "comparison/before_placeholder_lineup.png",
+    "comparison/before_placeholder_room.png",
+    "comparison/before_placeholder_gameplay.png",
+    "comparison/after_production_lineup.png",
+    "comparison/after_production_room.png",
+    "comparison/after_production_gameplay.png",
+    "comparison/ah_kit_only_previous_milestone_gameplay.png"
+  ],
+  "perf": {
+    "placeholders_only": {
+      "frames": 1649,
+      "avgFps": 165,
+      "avgFrameMs": 6.06,
+      "p95FrameMs": 6.2,
+      "p99FrameMs": 6.2,
+      "worstFrameMs": 6.2,
+      "drawCalls": 146,
+      "triangles": 573094,
+      "textures": 16,
+      "geometries": 103,
+      "animCpuMsPerFrame": 0.057,
+      "animUpdatesPerFrame": 4
+    },
+    "ah_kit_only_previous_milestone": {
+      "frames": 1649,
+      "avgFps": 165,
+      "avgFrameMs": 6.06,
+      "p95FrameMs": 6.2,
+      "p99FrameMs": 6.2,
+      "worstFrameMs": 6.3,
+      "drawCalls": 150,
+      "triangles": 619894,
+      "textures": 25,
+      "geometries": 105,
+      "animCpuMsPerFrame": 0.058,
+      "animUpdatesPerFrame": 4
+    },
+    "full_cast": {
+      "frames": 1650,
+      "avgFps": 165,
+      "avgFrameMs": 6.06,
+      "p95FrameMs": 6.2,
+      "p99FrameMs": 6.2,
+      "worstFrameMs": 6.4,
+      "drawCalls": 162,
+      "triangles": 774336,
+      "textures": 51,
+      "geometries": 111,
+      "animCpuMsPerFrame": 0.079,
+      "animUpdatesPerFrame": 4
+    }
+  },
+  "load": {
+    "youngster": {
+      "transferBytes": 2972716,
+      "fetchMs": 1322,
+      "bakeMs": 595.9,
+      "readyFromNavigationMs": 3036.2
+    },
+    "uncle": {
+      "transferBytes": 2643236,
+      "fetchMs": 1033.8,
+      "bakeMs": 1871.4,
+      "readyFromNavigationMs": 4955.3
+    },
+    "lady": {
+      "transferBytes": 2986276,
+      "fetchMs": 786.5,
+      "bakeMs": 510.9,
+      "readyFromNavigationMs": 5583.1
+    },
+    "boss": {
+      "transferBytes": 2991384,
+      "fetchMs": 560,
+      "bakeMs": 775.7,
+      "readyFromNavigationMs": 6390.9
+    },
+    "allReadyFromNavigationMs": 6390.9
+  },
+  "assets": {
+    "youngster": {
+      "file": "ah_kit.glb",
+      "bytes": 2972416
+    },
+    "uncle": {
+      "file": "uncle_wah.glb",
+      "bytes": 2642936
+    },
+    "lady": {
+      "file": "madam_lin.glb",
+      "bytes": 2985976
+    },
+    "boss": {
+      "file": "mr_cheung.glb",
+      "bytes": 2991084
+    },
+    "totalBytes": 11592412
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002487) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "consoleErrors": []
+}

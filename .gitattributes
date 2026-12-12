@@ -1,0 +1,18 @@
+# Text files are stored with LF line endings in the repository.
+* text=auto
+
+# Binary assets: never diff or convert line endings.
+*.glb binary
+*.ktx2 binary
+*.png binary
+*.jpg binary
+*.webm binary
+*.blend binary
+*.wasm binary
+*.zip binary
+
+# Review media (screenshots and gameplay video) are stored with Git LFS: they are large, change on
+# every recapture, and are not needed to build or run the game. Runtime assets (*.glb) stay in
+# plain Git so any builder (Docker, CI, hosting) gets them without LFS support.
+docs/review/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/review/**/*.webm filter=lfs diff=lfs merge=lfs -text

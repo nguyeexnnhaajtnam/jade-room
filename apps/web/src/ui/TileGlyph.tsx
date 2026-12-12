@@ -1,0 +1,19 @@
+import { useEffect, useRef } from 'react';
+import { drawTileFace } from '../mahjong/tileArt';
+
+/** Small 2D rendering of a tile face (same artwork as the 3D atlas). */
+export function TileGlyph({ kind, width = 36 }: { kind: number; width?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const height = Math.round((width * 4) / 3);
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = width * dpr;
+    c.height = height * dpr;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    drawTileFace(ctx, kind, 0, 0, c.width, c.height);
+  }, [kind, width, height]);
+  return <canvas ref={ref} className="tile-glyph" style={{ width, height }} aria-hidden />;
+}

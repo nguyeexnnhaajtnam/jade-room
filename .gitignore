@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build outputs (rebuilt by `npm run build`)
+dist/
+*.tsbuildinfo
+
+# Test and tool output
+test-results/
+playwright-report/
+coverage/
+.vite/
+.vitest-cache/
+*.log
+
+# Secrets and local environment (never commit credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local database data (docker compose volumes, local Postgres dumps)
+pgdata/
+*.sqlite
+*.db
+*.dump
+
+# Editor, OS and extension runtime files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.github/modernize/
+
+# Python
+__pycache__/
+*.pyc
+
+# Blender backups
+*.blend1

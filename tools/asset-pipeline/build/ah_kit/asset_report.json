@@ -1,0 +1,159 @@
+{
+  "character": "ah_kit",
+  "output": "apps/web/public/assets/characters/ah_kit.glb",
+  "rawBytes": 8046640,
+  "glbBytes": 2972416,
+  "joints": 52,
+  "contractJoints": 34,
+  "optionalJoints": 18,
+  "triangles": 29042,
+  "vertices": 16877,
+  "meshes": [
+    {
+      "name": "ah_kit_cloth",
+      "triangles": 7674,
+      "material": "ah_kit_cloth"
+    },
+    {
+      "name": "ah_kit_hair",
+      "triangles": 3904,
+      "material": "ah_kit_hair"
+    },
+    {
+      "name": "ah_kit_skin",
+      "triangles": 17464,
+      "material": "ah_kit_skin"
+    }
+  ],
+  "materials": 3,
+  "textures": [
+    {
+      "name": "cloth_normal",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "cloth_albedo",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "cloth_orm",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "hair_albedo",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "hair_orm",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "skin_albedo",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ]
+    },
+    {
+      "name": "skin_orm",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ]
+    }
+  ],
+  "textureFormats": [
+    {
+      "name": "cloth_normal",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 1214369
+    },
+    {
+      "name": "cloth_albedo",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 114588
+    },
+    {
+      "name": "cloth_orm",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 373611
+    },
+    {
+      "name": "hair_albedo",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 123420
+    },
+    {
+      "name": "hair_orm",
+      "mime": "image/ktx2",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 77827
+    },
+    {
+      "name": "skin_albedo",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 189997
+    },
+    {
+      "name": "skin_orm",
+      "mime": "image/ktx2",
+      "size": [
+        2048,
+        2048
+      ],
+      "bytes": 569972
+    }
+  ],
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu"
+  ],
+  "budgets": null
+}

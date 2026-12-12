@@ -1,0 +1,146 @@
+[
+  {
+    "role": "skin",
+    "asset": "middleage_asian_male",
+    "file": "middleage_asian_male.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "middleage_asian_male",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyes",
+    "asset": "high-poly",
+    "file": "high-poly.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "high-poly",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyebrows",
+    "asset": "eyebrow003",
+    "file": "eyebrow003.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyebrow003",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyelashes",
+    "asset": "eyelashes01",
+    "file": "eyelashes01.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyelashes01",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "hair",
+    "asset": "elvs_grump_hair",
+    "file": "elvs_grump_hair.mhclo",
+    "header": {
+      "author": "Elvaerwyn",
+      "license": "CC-BY"
+    },
+    "pack": {
+      "pack": "hair02",
+      "entry": "elvs_grump_hair",
+      "author": "Elvaerwyn",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/2796",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyeMaterial",
+    "asset": "materials",
+    "file": "brown.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": null,
+    "licenseStatus": "header-only"
+  },
+  {
+    "role": "clothes",
+    "asset": "male_elegantsuit01",
+    "file": "male_elegantsuit01.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "male_elegantsuit01",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "clothes",
+    "asset": "mindfront_shoes_monk_strap_male",
+    "file": "mindfront_shoes_monk_strap_male.mhclo",
+    "header": {
+      "author": "Mindfront (Sweden)",
+      "license": "CC BY 4.0"
+    },
+    "pack": {
+      "pack": "shoes02",
+      "entry": "mindfront_shoes_monk_strap_male",
+      "author": "Mindfront",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/622",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  }
+]

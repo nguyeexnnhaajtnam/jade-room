@@ -1,0 +1,198 @@
+{
+  "id": "uncle_wah",
+  "displayName": "Uncle Wah",
+  "extends": "style",
+  "brief": "Hong Kong uncle in his early sixties: shorter, stocky, soft belly, round full face with heavy eye bags, thinning grey hair. Casual vintage clothing: a muted knitted sweater, grey wool trousers, black cloth shoes. 1990s Hong Kong.",
+  "macro": {
+    "gender": 1,
+    "age": 0.8,
+    "muscle": 0.4,
+    "weight": 0.72,
+    "height": 0.36,
+    "proportions": 0.55,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.95,
+      "caucasian": 0.05,
+      "african": 0
+    }
+  },
+  "targets": {
+    "head-round": 0.45,
+    "head-fat-incr": 0.3,
+    "head-scale-horiz-incr": 0.08,
+    "neck-double-incr": 0.3,
+    "neck-scale-horiz-incr": 0.15,
+    "chin-width-incr": 0.2,
+    "chin-prominent-decr": 0.15,
+    "l-cheek-volume-incr": 0.3,
+    "r-cheek-volume-incr": 0.3,
+    "l-eye-bag-incr": 0.5,
+    "r-eye-bag-incr": 0.5,
+    "l-eye-height2-decr": 0.15,
+    "r-eye-height2-decr": 0.15,
+    "nose-width1-incr": 0.25,
+    "nose-flaring-incr": 0.25,
+    "nose-volume-incr": 0.2,
+    "nose-point-width-incr": 0.2,
+    "mouth-angles-up": 0.12,
+    "mouth-laugh-lines-in": 0.3,
+    "mouth-lowerlip-volume-incr": 0.1,
+    "l-ear-lobe-incr": 0.4,
+    "r-ear-lobe-incr": 0.4,
+    "l-ear-scale-incr": 0.15,
+    "r-ear-scale-incr": 0.15,
+    "eyebrows-angle-down": 0.15,
+    "forehead-scale-vert-incr": 0.15,
+    "stomach-pregnant-incr": 0.35,
+    "measure-waist-circ-incr": 0.2,
+    "torso-scale-depth-incr": 0.1
+  },
+  "assets": {
+    "skin": "old_asian_male",
+    "eyebrows": "eyebrow009",
+    "hair": "short04",
+    "clothes": [
+      "mindfront_knitted_sweater_02",
+      "toigo_wool_pants",
+      "toigo_mj_cloth_shoes"
+    ]
+  },
+  "materialGroups": {
+    "cloth": {
+      "size": 2048,
+      "normal": true,
+      "members": {
+        "cloth:mindfront_knitted_sweater_02": {
+          "look": "sweater",
+          "rect": [
+            0,
+            0.5,
+            0.5,
+            1
+          ]
+        },
+        "cloth:toigo_wool_pants": {
+          "look": "trousers",
+          "rect": [
+            0.5,
+            0.5,
+            1,
+            1
+          ]
+        },
+        "cloth:toigo_mj_cloth_shoes": {
+          "look": "shoes",
+          "rect": [
+            0,
+            0,
+            0.5,
+            0.5
+          ]
+        }
+      }
+    }
+  },
+  "looks": {
+    "skin": {
+      "hsv": [
+        0.5,
+        0.68,
+        0.95
+      ],
+      "tint": [
+        0.93,
+        0.86,
+        0.8
+      ],
+      "socks": {
+        "belowZ": 0.15,
+        "fade": 0.02,
+        "color": [
+          0.5,
+          0.48,
+          0.45
+        ]
+      }
+    },
+    "hair": {
+      "detailOnly": true,
+      "color": [
+        0.42,
+        0.41,
+        0.4
+      ],
+      "detailLow": 0.05,
+      "detailHigh": 0.5,
+      "detailStrength": 0.65,
+      "hsv": null,
+      "tint": null,
+      "roughness": 0.6,
+      "thin": {
+        "depth": 0.08,
+        "amount": 0.45,
+        "frontBias": 0.4
+      }
+    },
+    "brows": {
+      "hsv": [
+        0.5,
+        0.0,
+        0.25
+      ],
+      "alphaGain": 2.2
+    },
+    "sweater": {
+      "detailOnly": true,
+      "color": [
+        0.33,
+        0.29,
+        0.2
+      ],
+      "detailLow": 0.05,
+      "detailHigh": 0.6,
+      "detailStrength": 0.35,
+      "ao": {
+        "distance": 0.08,
+        "strength": 0.45
+      },
+      "roughness": 0.9
+    },
+    "trousers": {
+      "detailOnly": true,
+      "color": [
+        0.2,
+        0.195,
+        0.19
+      ],
+      "detailLow": 0.05,
+      "detailHigh": 0.6,
+      "detailStrength": 0.2,
+      "weave": 300,
+      "weaveStrength": 0.05,
+      "ao": {
+        "distance": 0.08,
+        "strength": 0.4
+      },
+      "roughness": 0.8,
+      "useNormalMap": false,
+      "bump": {
+        "scale": 400,
+        "strength": 0.05
+      }
+    },
+    "shoes": {
+      "hsv": [
+        0.5,
+        0.2,
+        0.35
+      ],
+      "roughness": 0.75,
+      "ao": {
+        "distance": 0.03,
+        "strength": 0.3
+      }
+    }
+  }
+}

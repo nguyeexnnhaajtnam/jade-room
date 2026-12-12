@@ -1,0 +1,168 @@
+[
+  {
+    "role": "skin",
+    "asset": "old_asian_male",
+    "file": "old_asian_male.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "old_asian_male",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyes",
+    "asset": "high-poly",
+    "file": "high-poly.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "high-poly",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyebrows",
+    "asset": "eyebrow009",
+    "file": "eyebrow009.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyebrow009",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyelashes",
+    "asset": "eyelashes01",
+    "file": "eyelashes01.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyelashes01",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "hair",
+    "asset": "short04",
+    "file": "short04.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "short04",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyeMaterial",
+    "asset": "materials",
+    "file": "brown.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": null,
+    "licenseStatus": "header-only"
+  },
+  {
+    "role": "clothes",
+    "asset": "mindfront_knitted_sweater_02",
+    "file": "mindfront_knitted_sweater_02.mhclo",
+    "header": {
+      "author": "Mindfront (Sweden)",
+      "license": "CC BY 4.0",
+      "homepage": "http://www.makehumancommunity.org"
+    },
+    "pack": {
+      "pack": "shirts02",
+      "entry": "mindfront_knitted_sweater_02",
+      "author": "Mindfront",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/661",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "clothes",
+    "asset": "toigo_wool_pants",
+    "file": "toigo_wool_pants.mhclo",
+    "header": {
+      "author": "MRT",
+      "license": "CC0",
+      "homepage": "http://www.makehuman.org/"
+    },
+    "pack": {
+      "pack": "pants01",
+      "entry": "toigo_wool_pants",
+      "author": "MargaretToigo",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org/node/1194",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "clothes",
+    "asset": "toigo_mj_cloth_shoes",
+    "file": "toigo_mj_cloth_shoes.mhclo",
+    "header": {
+      "author": "MRT",
+      "license": "CC0",
+      "homepage": "http://www.makehuman.org/"
+    },
+    "pack": {
+      "pack": "shoes01",
+      "entry": "toigo_mj_cloth_shoes",
+      "author": "MargaretToigo",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org/node/1700",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  }
+]

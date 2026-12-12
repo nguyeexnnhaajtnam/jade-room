@@ -1,0 +1,31 @@
+{
+  "name": "jade-room",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @jade/web",
+    "dev:server": "npm run dev -w @jade/server",
+    "build": "npm run typecheck && npm run build -w @jade/web && npm run build -w @jade/server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@playwright/test": "^1.54.0",
+    "@types/node": "^24.0.0",
+    "fast-check": "^4.1.0",
+    "meshoptimizer": "^1.3.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

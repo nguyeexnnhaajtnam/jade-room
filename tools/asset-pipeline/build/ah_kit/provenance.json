@@ -1,0 +1,167 @@
+[
+  {
+    "role": "skin",
+    "asset": "young_asian_male",
+    "file": "young_asian_male.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "young_asian_male",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyes",
+    "asset": "high-poly",
+    "file": "high-poly.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "high-poly",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyebrows",
+    "asset": "eyebrow001",
+    "file": "eyebrow001.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyebrow001",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyelashes",
+    "asset": "eyelashes01",
+    "file": "eyelashes01.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "eyelashes01",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "hair",
+    "asset": "short02",
+    "file": "short02.mhclo",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": {
+      "pack": "makehuman_system_assets",
+      "entry": "short02",
+      "author": "makehuman_system",
+      "license": "CC0",
+      "source": "http://www.makehumancommunity.org",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "eyeMaterial",
+    "asset": "materials",
+    "file": "brown.mhmat",
+    "header": {
+      "license": "CC0",
+      "statement": "This asset was explicitly released as CC0 in september 2020. The license"
+    },
+    "pack": null,
+    "licenseStatus": "header-only"
+  },
+  {
+    "role": "clothes",
+    "asset": "elvs_male_shirt_untucked_bd1",
+    "file": "elvs_male_shirt_untucked_bd1.mhclo",
+    "header": {
+      "author": "Elvaerwyn",
+      "license": "CC_by",
+      "homepage": "http://www.makehuman.org/"
+    },
+    "pack": {
+      "pack": "shirts02",
+      "entry": "elvs_male_shirt_untucked_bd1",
+      "author": "Elvaerwyn",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/1800",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "clothes",
+    "asset": "elvs_male_trouser",
+    "file": "elvs_male_trouser.mhclo",
+    "header": {
+      "author": "Elvaerwyn",
+      "license": "CC_by",
+      "homepage": "http://www.makehuman.org/"
+    },
+    "pack": {
+      "pack": "pants02",
+      "entry": "elvs_male_trouser",
+      "author": "Elvaerwyn",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/1796",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  },
+  {
+    "role": "clothes",
+    "asset": "mindfront_shoes_oxford_male",
+    "file": "mindfront_shoes_oxford_male.mhclo",
+    "header": {
+      "author": "Mindfront (Sweden)",
+      "license": "CC BY 4.0"
+    },
+    "pack": {
+      "pack": "shoes02",
+      "entry": "mindfront_shoes_oxford_male",
+      "author": "Mindfront",
+      "license": "CC-BY",
+      "source": "http://www.makehumancommunity.org/node/620",
+      "original_author": "",
+      "original_source": ""
+    },
+    "licenseStatus": "consistent"
+  }
+]

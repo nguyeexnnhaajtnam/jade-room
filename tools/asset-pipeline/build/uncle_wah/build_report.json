@@ -1,0 +1,89 @@
+{
+  "character": "uncle_wah",
+  "recipe": "D:\\jaderoom\\tools\\asset-pipeline\\config\\uncle_wah.json",
+  "rig": {
+    "arms": {
+      "l": {
+        "upperarm_deg": 34.41894539762213,
+        "lowerarm_l_deg": 43.45652534888336,
+        "hand_l_deg": 13.006314302463203,
+        "twist_deg": 2.9684481263527625,
+        "hand_dir": [
+          0.139,
+          0.0,
+          -0.99
+        ]
+      },
+      "r": {
+        "upperarm_deg": 34.41894539762213,
+        "lowerarm_r_deg": 43.45652534888336,
+        "hand_r_deg": 13.006314302463203,
+        "twist_deg": -2.9684481263527625,
+        "hand_dir": [
+          -0.139,
+          0.0,
+          -0.99
+        ]
+      }
+    },
+    "fitted": {
+      "uncle_wah_cloth_mindfront_knitted_sweater_02": 122,
+      "uncle_wah_cloth_toigo_mj_cloth_shoes": 157,
+      "uncle_wah_cloth_toigo_wool_pants": 115
+    },
+    "coveredVerts": 6550,
+    "visibleKept": 1356,
+    "hiddenVertsDeleted": 10187,
+    "decimated": {},
+    "rename": {
+      "bones": 52,
+      "dropped": [
+        "Root"
+      ]
+    }
+  },
+  "materials": {
+    "skin": {
+      "object": "uncle_wah_skin",
+      "tris": 18030,
+      "size": 2048,
+      "alpha": false,
+      "files": {
+        "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\skin_albedo.png",
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\skin_orm.png"
+      }
+    },
+    "hair": {
+      "object": "uncle_wah_hair",
+      "tris": 1610,
+      "size": 1024,
+      "alpha": true,
+      "files": {
+        "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\hair_albedo.png",
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\hair_orm.png"
+      }
+    },
+    "cloth": {
+      "object": "uncle_wah_cloth",
+      "tris": 6202,
+      "size": 2048,
+      "alpha": false,
+      "files": {
+        "albedo": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\cloth_albedo.png",
+        "orm": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\cloth_orm.png",
+        "normal": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\textures\\cloth_normal.png"
+      }
+    }
+  },
+  "export": {
+    "glb": "D:\\jaderoom\\tools\\asset-pipeline\\build\\uncle_wah\\uncle_wah_raw.glb",
+    "bytes": 8284568,
+    "meshes": {
+      "uncle_wah_cloth": 6202,
+      "uncle_wah_hair": 1610,
+      "uncle_wah_skin": 18030
+    },
+    "bones": 52,
+    "triangles": 25842
+  }
+}
