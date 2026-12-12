@@ -68,29 +68,35 @@ At the end, the full timeline goes into the attachment `match-diagnostics.json`,
 
 Server stderr is shown with a `[WebServer]` prefix.
 
-## Last recorded results (2026-12-12, Phase 03B milestone 2: four production characters)
+## Last recorded results (2026-12-12/13, Phase 03A.1)
 
-`npm run typecheck` is clean. `npm run build` (typecheck, then web and server) succeeds.
+All runs: Windows 11, Node 24.19, Chrome with D3D11 ANGLE on an RTX 3060 where a GPU is used.
 
-Total `npm test` (third run; see the note below): **206 passed, 5 skipped** across 16 files (+1 skipped file).
-
-| Layer | Result |
-| --- | --- |
-| Domain | 99 passed (game-engine 35, rules-hkos 60, shared 4) |
-| Server | 22 passed, 1 skipped (PostgreSQL test needs `DATABASE_URL`) |
-| Web | 86 passed, 4 skipped (`postureCalibration` runs only with `JADE_CALIBRATE`). `characterAsset` 35: per-GLB contract, skin weights, clips, seated posture and the mesh-derived collision scan of all four characters in all four seats |
-| E2E, GPU (Chrome, D3D11 ANGLE, RTX 3060) | 3 runs: **2 passed** (1.6 min each), **1 failed**: "match should finish" after 200 s, then the 240 s test timeout. The cause was not determined; the two later runs on the same build passed |
-| E2E, SwiftShader (Playwright default GL) | **Failed**: 240 s timeout, as in all three Phase 03B.1 runs with the Ah Kit-only build. Not attributed to the new assets |
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `npm run typecheck` | Clean |
+| Production builds | `npm run build` (typecheck, web, server) | Succeeds |
+| Unit and integration | `npm test`, 5 consecutive runs on the final code, started from `d:\jaderoom` | **5/5: 214 passed, 5 skipped, 0 failed** (18 files + 1 skipped) |
+| ↳ Domain | | 101 passed (game-engine 37 including the 2 R-WALL-4 tests, rules-hkos 60, shared 4) |
+| ↳ Server | | 21 passed, 1 skipped (PostgreSQL test: needs `DATABASE_URL`, **never run**). Earlier records said "22 passed"; 22 is the total including the skipped test |
+| ↳ Web | | 92 passed, 4 skipped (`postureCalibration`, opt-in). Includes `characterAsset` 35 (collision scan, 4 characters × 4 seats), `collision` 16, `credits` 4, `roomUrl` 2 |
+| Protocol E2E (no WebGL) | `npm run test:e2e:protocol` | Passed in every run (6 runs, 138–191 ms of play) |
+| Visual E2E, GPU | `E2E_GL_ARGS=… E2E_CHANNEL=chrome npm run test:e2e:visual` | Before the fixes: 3 of 5 passed. **After: 5/5 passed** (43.8–50.9 s) |
+| Visual E2E, SwiftShader | `E2E_CHANNEL=chrome npm run test:e2e` | **Visual failed** (240 s test timeout); protocol passed. See the note below |
 
 Notes:
-- **Intermittent vitest load error.** The first two `npm test` runs failed to load every file in the
-  `packages` and `server` projects: "Vitest failed to find the current suite / runner", 0 tests
-  ran in those files. Web tests passed in both. Running those projects alone, and the third full
-  run, passed with no code change. This error also appeared once in Phase 03B.1. Only one vitest
-  copy is installed. The cause is not known; it is not a test failure, but it is recorded here
-  rather than hidden.
-- The four-character review captures and the performance report are in
-  [review/characters](review/characters/README.md).
+- **SwiftShader.** The diagnostics show the pages rendering at 0–33 fps and one pass of the bot loop
+  taking about 60 s. Bots miss the server's 30 s turn deadline, the server auto-discards a winning
+  tile, and the deterministic match goes off-script. This is a software-rendering limit, not the
+  decision race fixed in 03A.1 (that fix is in). The test still counts as failed. The protocol test
+  covers multiplayer correctness on machines without a GPU.
+- **System sleep.** The machine slept twice during these sessions (Windows Kernel-Power event 42).
+  - One full-suite batch hung at the start of its fifth run, exactly when the machine went to
+    sleep at 19:21:47. That process tree was stopped and all five runs were repeated; the table
+    shows the repeated batch.
+  - One unfixed visual E2E run (run 4 of the first batch) shows a 5.5-hour wall-clock span.
+    Inside the test, the 200 s budget expired with the same failure pattern as run 3.
+- Earlier records are kept in the history of this file and in `docs/review/characters/README.md`.
 
 ## Intermittent visual E2E timeout (root cause, Phase 03A.1)
 
