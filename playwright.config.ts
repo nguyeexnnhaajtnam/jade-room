@@ -13,6 +13,13 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],
+  // protocol: four Socket.IO clients, no browser or WebGL (runs anywhere).
+  // visual:   four Chrome pages rendering the 3D client; needs a GPU-backed browser to be fast
+  //           (E2E_CHANNEL=chrome, E2E_GL_ARGS), see docs/testing.md.
+  projects: [
+    { name: 'protocol', testMatch: /protocol\.spec\.ts$/ },
+    { name: 'visual', testMatch: /fourPlayers\.spec\.ts$/ },
+  ],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     viewport: { width: 960, height: 600 },

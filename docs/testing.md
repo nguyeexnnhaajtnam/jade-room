@@ -22,28 +22,51 @@ Jade Room has four test layers. Each layer runs from the repository root.
   always ends in four hands. Production never sets this variable; the server logs a warning when
   it is set.
 
-## Running the end-to-end test
+## Running the end-to-end tests
+
+There are two Playwright projects. Both start the production server
+(`node apps/server/dist/main.js`) with deterministic test deals.
 
 ```sh
-npm run test:e2e                                # Playwright's bundled Chromium, SwiftShader
-E2E_CHANNEL=chrome npm run test:e2e             # use the installed Chrome
-E2E_GL_ARGS="--use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu" E2E_CHANNEL=chrome npm run test:e2e
+npm run test:e2e:protocol    # four Socket.IO clients, no browser, no WebGL: runs anywhere
+npm run test:e2e:visual      # four Chrome pages rendering the 3D client
+E2E_GL_ARGS="--use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu" E2E_CHANNEL=chrome npm run test:e2e:visual
+npm run test:e2e             # both
 ```
 
-Four WebGL pages on software rendering (SwiftShader) can be slow enough to drop sockets.
-Use the GPU arguments on a machine with a GPU.
+**Protocol** (`e2e/protocol.spec.ts`) tests multiplayer correctness on its own. Four independent
+clients create and join a room, ready up and play the whole match with the same policy as the
+browser bots. One client drops its connection on hand 2 and comes back with its token: it must get
+the same seat and a fresh snapshot. Every payload received is scanned for hidden information, and
+the final scores must agree and sum to zero.
 
-The pages load with `?quality=low` and the test drives the game through `window.__jade` (the
-`&debug` hook). It does not click on canvas pixels. It finds each hand tile's screen position
-from the 3D scene, so selection and discard use the real pointer path.
-
-The test checks:
+**Visual** (`e2e/fourPlayers.spec.ts`) tests the 3D client and its interaction. The pages load with
+`?quality=low&debug`. Each bot reads its legal actions from `window.__jade` in one read, then acts
+through the real UI: it clicks hand tiles at their projected screen positions, then the HUD
+buttons. The test checks:
 - Lobby flow through the invite link.
 - A full match: discards, self-drawn wins and continue votes.
-- Reloading one player mid-match and recovering their seat from the stored token.
+- Reloading one player mid-match: the player recovers the seat, and the URL keeps its parameters.
 - The final score panel; a screenshot is saved to `test-results/e2e-match-result.png`.
-- Every `game:update` and `game:snapshot` frame received by each page, scanned for hidden-state
-  keys (`wall`, other players' `hand`).
+- Every received frame, scanned for hidden-state keys.
+
+Four WebGL pages on software rendering (SwiftShader) are too slow for the time budget. Use the
+GPU arguments on a machine with a GPU.
+
+**Diagnostics.** `e2e/diagnostics.ts` samples every client every 10 s and prints one line per
+client. Each line shows:
+- connection, state version, hand, seat and phase;
+- legal actions;
+- the current deadline (kind, seat, ms left);
+- the last action sent and its acknowledgement;
+- hand tiles on screen and FPS.
+
+At the end, the full timeline goes into the attachment `match-diagnostics.json`, together with:
+- per-player step outcomes, including why a step did not act, e.g. `discard:noHandTilesOnScreen`;
+- the animation clip per seat;
+- page errors and failed acknowledgements.
+
+Server stderr is shown with a `[WebServer]` prefix.
 
 ## Last recorded results (2026-12-12, Phase 03B milestone 2: four production characters)
 
@@ -68,6 +91,49 @@ Notes:
   rather than hidden.
 - The four-character review captures and the performance report are in
   [review/characters](review/characters/README.md).
+
+## Intermittent visual E2E timeout (root cause, Phase 03A.1)
+
+**Symptom.** In some GPU-backed runs the four-browser test failed with "match should finish": the
+match was not over after 200 s.
+
+**Reproduced with diagnostics** on the unfixed code (2026-12-12, Chrome + D3D11): 5 runs, 3
+passed and 2 failed. Both failures show the same sequence.
+
+1. **App defect: the reload drops URL parameters.** On joining, `netStore.joinRoom` replaced the
+   query string with `?room=CODE` only.
+   - After the test reloads Cy mid-match, `?debug` and `?quality=low` are gone.
+   - The timeline shows Cy with `hooks:false` and 37–270 `discard:noHandTilesOnScreen` outcomes.
+   - Cy deals hand 3, so the server's 30 s turn timer discards for Cy.
+   - This affected **every** run, passing ones included: their match loop took 48–57 s, with a
+     30 s stall in hand 3.
+   - Real players were affected too: a reload silently dropped `?quality=` and `?fps=`.
+2. **Test defect: a race in the bot.** `step()` checked the buttons one at a time: win, then pass,
+   then discard.
+   - In the failing runs, Di's update (Di had just drawn the winning tile) arrived between the
+     "win?" and the "discard?" checks.
+   - Di sent `DISCARD_TILE` with `expectedStateVersion` 14, the very version in which
+     `CLAIM_WIN` was legal, and discarded the win.
+   - The deterministic match went off-script into a normal hand. Every time it came back to Cy,
+     the hand waited another 30 s timeout, so the match could not end within 200 s.
+   - The server timer that fires on Cy's behalf makes the update's arrival time vary, which is why
+     only some runs failed.
+
+Not the cause: game rules, the server, the network (every acknowledgement in the timeline is `ok`
+and no connection dropped), rendering (FPS 40–90), or the timeout values. No timeout was changed.
+
+**Fixes.**
+- `apps/web/src/net/roomUrl.ts` keeps every other parameter when setting or clearing `room`
+  (unit test `roomUrl.test.ts`).
+- The visual test reads the legal actions once per decision and asserts that the reload keeps
+  `?debug` and `?quality`.
+
+**After the fixes:** 5 consecutive visual runs passed (43.8–50.9 s each; match loop 16.8–21.6 s, no
+stall), and the protocol test passed.
+
+`click:failed` (one per run, Cy): the click on Cy's win button went through (the trace shows
+`CLAIM_WIN/v9→ok`), but the button disappeared as the server moved on, so Playwright reported the
+click as failed. It is counted, not hidden.
 
 ## Vitest drive-letter issue (root cause, Phase 03A.1)
 

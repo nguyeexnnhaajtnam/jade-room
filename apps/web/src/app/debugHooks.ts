@@ -9,6 +9,7 @@ import { gameEvents } from '../stores/events';
 import { useNetStore } from '../net/netStore';
 import { usePerfStore } from '../performance/perfStore';
 import { animCost } from '../animation/animCost';
+import { allRigs } from '../characters/rigRegistry';
 
 export interface JadeDebug {
   game: typeof useGameStore;
@@ -21,6 +22,8 @@ export interface JadeDebug {
   anim: typeof animCost;
   /** Screen-space centres of the player's hand tiles, filled by PlayerHand. */
   handScreen: { id: number; x: number; y: number }[];
+  /** Animation state per visual seat (for E2E diagnostics). */
+  animation(): { seat: number; id: string; clip: string; placeholder: boolean }[];
 }
 
 export const debugEnabled = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
@@ -36,6 +39,7 @@ export function installDebugHooks(): void {
     perf: usePerfStore,
     anim: animCost,
     handScreen: [],
+    animation: () => [...allRigs()].map(([seat, r]) => ({ seat, id: r.id, clip: r.animator.current, placeholder: r.placeholder })),
   };
 }
 

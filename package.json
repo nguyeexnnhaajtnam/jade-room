@@ -14,7 +14,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node scripts/vitest.mjs run",
     "test:watch": "node scripts/vitest.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:protocol": "playwright test --project=protocol",
+    "test:e2e:visual": "playwright test --project=visual"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",

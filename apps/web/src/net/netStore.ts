@@ -2,6 +2,7 @@
  * Network session, room and match state for the UI. The server is authoritative:
  * this store only mirrors what it sends and forwards player intents as commands.
  */
+import { withRoomParam } from './roomUrl';
 import { io, type Socket } from 'socket.io-client';
 import { create } from 'zustand';
 import type {
@@ -204,14 +205,14 @@ export const useNetStore = create<NetState & NetActions>((set, get) => {
     },
     async joinRoom(code) {
       const ok = await roomCall('room:join', { code });
-      if (ok) history.replaceState(null, '', `${location.pathname}?room=${code}`);
+      if (ok) history.replaceState(null, '', `${location.pathname}${withRoomParam(location.search, code)}`);
       return ok;
     },
     async leaveRoom() {
       await call('room:leave', {});
       set({ room: null, update: null });
       useGameStore.getState().setTable(toTableModel(null));
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(null, '', `${location.pathname}${withRoomParam(location.search, null)}`);
     },
     takeSeat: (seat) => roomCall('room:seat', { seat }),
     setCharacter: (character) => roomCall('room:character', { character }),
