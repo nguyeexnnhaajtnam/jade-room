@@ -99,6 +99,9 @@ node tools/asset-pipeline/capture_gameplay.mjs docs/review/characters/gameplay 6
   proportions, ethnicity) and its `targets` (face and body shape keys).
 - Adds MakeHuman's `game_engine` rig.
 - Adds the skin material, eyes, brows, lashes, hair and clothes.
+- `expression`: resting expression from MakeHuman's CC0 ARKit face units
+  (`targets/faceunits/<name>.target`, recorded with role `expression` in `provenance.json`).
+  Weights are small (0.05–0.15): a settled face, not a performance. They are baked like other targets.
 - Reads each asset's **licence**. It records the asset file header and the pack metadata in
   `provenance.json`. **The build stops** if the two disagree, or if neither states a licence
   (`jr_common.license_status`). Several MakeHuman community assets do disagree. For example, the
@@ -131,6 +134,11 @@ node tools/asset-pipeline/capture_gameplay.mjs docs/review/characters/gameplay 6
          - a tone-on-tone blossom lattice;
          - gold piping at the hem, collar and diagonal opening;
          - frog closures.
+       - `sleeves`: set-in short sleeves. Instead of growing the cap out of the upper arm (which
+         read as rigid shoulder "armour"), the bodice stops `capBelowShoulder` under the shoulder
+         and separate sleeve tubes are lofted around the upper-arm cross-sections from
+         `belowArmpit`, with ease and a hem flare, an inward-folded hem and their own UV strip.
+         Sleeve vertices take their weights from the arm only.
      - `make_bangle` fits a jade bangle to the forearm cross-section above the wrist.
    - **Fit.** `fit_to_body` pushes garment vertices that sit in or against the skin back out along
      the skin normal; strong body targets (a belly, broad shoulders) otherwise push skin through
@@ -146,6 +154,10 @@ node tools/asset-pipeline/capture_gameplay.mjs docs/review/characters/gameplay 6
      "covered" test: skin behind a garment surface within 4 cm. A candidate is deleted only if
      **no ray across its outward hemisphere escapes the clothes**. So skin under an open collar or
      a rolled cuff is kept. Skin is deleted only where nobody can see it, never to hide a collision.
+   - `smoothRegions`: Laplacian smoothing of garment vertices inside boxes (Ah Kit's patch
+     pockets, which stood off the chest), run before the fit pass.
+   - `tightenHair`: pulls hair-card vertices a fraction of the way toward the scalp (keeping a
+     clearance, only within `reach` and above `below_z`), to flatten MakeHuman's "helmet" hair.
    - Optional per-garment decimation (recipe `decimate`).
 4. **Bone mapping.** `config/bone_map.<rig>.json` maps every source bone to a contract bone,
    explicitly:
@@ -166,7 +178,11 @@ node tools/asset-pipeline/capture_gameplay.mjs docs/review/characters/gameplay 6
 - A look graph is built per source object from the recipe `looks`:
   - Edge-aware softening of the source texture: it keeps features and drops pore noise.
   - Hue/saturation/value grading and tint; flat colour with luminance detail (`detailOnly`).
-  - Procedural weave; roughness noise.
+  - Procedural weave; roughness noise (`roughnessNoise {scale, amount}`) so skin and cloth
+    are not uniformly glossy; skin pore bump (`bump {scale, distance, detail}`).
+  - `folds`: bands of a distorted wave texture baked into the cloth normal map (band in height,
+    front/back side, strength, frequency, axis). Fold detail is normal-map only: the silhouette
+    does not change.
   - Warm ambient occlusion. `onlyLocal` keeps hair cards from shading the forehead.
   - Painted socks, or sheer stockings with `socks.amount` < 1; alpha gain for card brows and lashes.
   - `thin`: thinning hair. Fewer cards pass the alpha test towards the crown and front, so the
@@ -174,7 +190,8 @@ node tools/asset-pipeline/capture_gameplay.mjs docs/review/characters/gameplay 6
 - The graphs are baked with Cycles into:
   - base colour, with alpha for cut-out cards;
   - an ORM map (occlusion is already in the base colour, so R = 1; G = roughness; B = metal = 0);
-  - optionally a tangent-space normal map.
+  - optionally a tangent-space normal map (group `normal: true`, size `normalSize`; skin and
+    Madam Lin's cloth use 1024 to keep the GLB size down).
 - The objects of each group are joined into one mesh with one glTF-ready material. Cut-outs use
   the node pattern `1 − (alpha < 0.5)`, so EEVEE previews and the glTF `MASK` mode agree.
 
