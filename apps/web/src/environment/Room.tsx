@@ -382,12 +382,27 @@ function Chair({ mats }: { mats: ReturnType<typeof useRoomMaterials> }) {
   );
 }
 
-export function Room({ animate, chairs = true }: { animate: boolean; chairs?: boolean }) {
+/**
+ * `studio`: neutral character-review mode (?studio): the parlour's walls, props and patterned
+ * floor are left out and only the chairs remain (the floor comes from StudioFloor).
+ */
+export function Room({ animate, chairs = true, studio = false }: { animate: boolean; chairs?: boolean; studio?: boolean }) {
   const mats = useRoomMaterials();
 
   const W = ROOM.maxX - ROOM.minX;
   const D = ROOM.maxZ - ROOM.minZ;
   const cz = (ROOM.maxZ + ROOM.minZ) / 2;
+  const chairGroup =
+    chairs &&
+    SEATS.map((seat) => {
+      const p = seatToWorld(seat, [characterForSeat(seat).seatOffsetX ?? 0, 0, SEAT_Z + 0.02]);
+      return (
+        <group key={seat} position={p as V3} rotation={[0, seatYaw(seat) + Math.PI, 0]}>
+          <Chair mats={mats} />
+        </group>
+      );
+    });
+  if (studio) return <group>{chairGroup}</group>;
   return (
     <group>
       <Plane p={[0, 0, cz]} s={[W, D]} m={mats.floor} r={[-Math.PI / 2, 0, 0]} />
@@ -402,15 +417,7 @@ export function Room({ animate, chairs = true }: { animate: boolean; chairs?: bo
       <WallDecor mats={mats} />
       <CeilingFan mats={mats} animate={animate} />
       <PendantLamp mats={mats} />
-      {chairs &&
-        SEATS.map((seat) => {
-          const p = seatToWorld(seat, [characterForSeat(seat).seatOffsetX ?? 0, 0, SEAT_Z + 0.02]);
-          return (
-            <group key={seat} position={p as V3} rotation={[0, seatYaw(seat) + Math.PI, 0]}>
-              <Chair mats={mats} />
-            </group>
-          );
-        })}
+      {chairGroup}
     </group>
   );
 }

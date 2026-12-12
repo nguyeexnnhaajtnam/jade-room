@@ -12,6 +12,8 @@ import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CHARACTERS, characterById, type CharacterDefinition } from '../characters/definitions';
 import { buildPlaceholderCharacter } from '../characters/placeholderBuilder';
+import { HAND_POSES, handRotations, type HandPose, type HandPoseName } from '../animation/handPoses';
+import { studioFocus } from '../environment/StudioLighting';
 import { INSPECT, glbAllowed, type InspectShot } from './inspectParams';
 
 /**
@@ -23,7 +25,9 @@ import { INSPECT, glbAllowed, type InspectShot } from './inspectParams';
 const SPOT = new THREE.Vector3(-0.9, 0, 0.2);
 const YAW = Math.PI / 2;
 
-const AZIMUTH: Record<InspectShot, number> = { front: 0, threequarter: 35, side: 90, rear: 180, face: 15 };
+const AZIMUTH: Record<InspectShot, number> = { front: 0, threequarter: 35, side: 90, rear: 180, face: 0, portrait: 0, facethreequarter: 35, hand: -60, handpalm: 15 };
+/** Which hand the hand close-ups show (?side=L|R, default the right, the tile hand). */
+const HAND_SIDE: 'L' | 'R' = typeof location !== 'undefined' && new URLSearchParams(location.search).get('side') === 'L' ? 'L' : 'R';
 
 let ktx2: KTX2Loader | null = null;
 
@@ -43,6 +47,20 @@ function GlbBody({ def, url }: { def: CharacterDefinition; url: string }) {
         o.frustumCulled = false;
       }
     });
+    // Hand close-ups: apply a named hand pose to both hands (rest rotations are identity).
+    // ?hand=<name>, or a JSON hand pose for tuning (missing digits default to straight).
+    let pose: HandPose | null = INSPECT.hand && INSPECT.hand in HAND_POSES ? HAND_POSES[INSPECT.hand as HandPoseName] : null;
+    if (!pose && INSPECT.hand?.startsWith('{')) {
+      const z = { flex: [0, 0, 0] as const };
+      pose = { thumb: z, index: z, middle: z, ring: z, pinky: z, ...(JSON.parse(INSPECT.hand) as Partial<HandPose>) };
+    }
+    if (pose) {
+      const rot = { ...handRotations('L', pose), ...handRotations('R', pose) };
+      r.traverse((o) => {
+        const e = rot[o.name];
+        if (e) o.quaternion.setFromEuler(new THREE.Euler((e[0] * Math.PI) / 180, (e[1] * Math.PI) / 180, (e[2] * Math.PI) / 180, 'XYZ'));
+      });
+    }
     return r;
   }, [gltf, def.id]);
   return <primitive object={root} />;
@@ -57,17 +75,82 @@ function PlaceholderBody({ def }: { def: CharacterDefinition }) {
 /** Lineup (?who=all): the cast side by side along the room's long axis, 0.75 m apart. */
 const LINEUP_GAP = 0.75;
 
+/**
+ * Review framing measured from the loaded model, not from fixed heights: the bounding box of
+ * the posed meshes (hair included) frames full-body shots and the top of the head; the Head
+ * bone places face and portrait shots; the hand bone places hand close-ups. A tall updo or a
+ * short character therefore stays fully in frame.
+ */
+const _box = new THREE.Box3();
+const _v = new THREE.Vector3();
+function measure(root: THREE.Object3D): { box: THREE.Box3; head: THREE.Vector3 | null; hand: THREE.Vector3 | null } | null {
+  root.updateMatrixWorld(true);
+  _box.makeEmpty();
+  let any = false;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isMesh || !m.visible) return;
+    const pos = m.geometry.getAttribute('position');
+    if (!pos) return;
+    // Skinned vertices in their current pose (bind pose here), sampled for speed.
+    const step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) {
+      _v.fromBufferAttribute(pos, i);
+      if (m.isSkinnedMesh) m.applyBoneTransform(i, _v);
+      _box.expandByPoint(_v.applyMatrix4(m.matrixWorld));
+      any = true;
+    }
+  });
+  if (!any) return null;
+  const head = root.getObjectByName('Head')?.getWorldPosition(new THREE.Vector3()) ?? null;
+  const handBone = root.getObjectByName(`Hand_${HAND_SIDE}`);
+  const tip = root.getObjectByName(`Middle2_${HAND_SIDE}`);
+  const hand = handBone && tip ? handBone.getWorldPosition(new THREE.Vector3()).lerp(tip.getWorldPosition(new THREE.Vector3()), 0.6) : null;
+  return { box: _box.clone(), head, hand };
+}
+
 function InspectCamera({ shot, lineup }: { shot: InspectShot; lineup: boolean }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const scene = useThree((s) => s.scene);
   useFrame(() => {
-    const face = shot === 'face' && !lineup;
-    const target = new THREE.Vector3(SPOT.x, face ? 1.58 : 0.85, SPOT.z);
+    const subject = lineup ? scene.getObjectByName('inspect-lineup') : scene.getObjectByName('inspect-subject');
+    const m = subject ? measure(subject) : null;
+    const box = m?.box ?? new THREE.Box3(new THREE.Vector3(SPOT.x - 0.3, 0, SPOT.z - 0.3), new THREE.Vector3(SPOT.x + 0.3, 1.75, SPOT.z + 0.3));
+    const top = box.max.y;
+    const centre = box.getCenter(new THREE.Vector3());
     const az = YAW + (AZIMUTH[shot] * Math.PI) / 180;
-    const dist = face ? 0.75 : lineup ? 4.1 : 2.6;
-    camera.fov = face ? 28 : 43;
-    camera.position.set(target.x + Math.sin(az) * dist, target.y + (face ? 0.02 : 0.15), target.z + Math.cos(az) * dist);
+    let target: THREE.Vector3;
+    let dist: number;
+    let fov = 30;
+    let lift = 0;
+    const fit = (height: number, f: number) => (height / 2 / Math.tan(((f / 2) * Math.PI) / 180)) * 1.08;
+    if (!lineup && (shot === 'face' || shot === 'facethreequarter') && m?.head) {
+      // Top of the hair to below the chin, eyes about 40% from the top of the frame.
+      const chin = m.head.y - 0.1;
+      target = new THREE.Vector3(m.head.x, (top + chin) / 2 - 0.01, m.head.z);
+      fov = 24;
+      dist = fit(top - chin + 0.06, fov) * 1.25;
+    } else if (!lineup && shot === 'portrait' && m?.head) {
+      const chest = m.head.y - 0.42;
+      target = new THREE.Vector3(m.head.x, (top + chest) / 2, m.head.z);
+      fov = 26;
+      dist = fit(top - chest + 0.04, fov) * 1.15;
+    } else if (!lineup && (shot === 'hand' || shot === 'handpalm') && m?.hand) {
+      target = m.hand;
+      fov = 26;
+      dist = 0.62;
+    } else {
+      target = new THREE.Vector3(centre.x, top / 2, centre.z);
+      fov = lineup ? 34 : 30;
+      const width = lineup ? box.max.z - box.min.z + 0.3 : 0;
+      dist = Math.max(fit(top + 0.12, fov), lineup ? fit(width / (1280 / 800), fov) : 0);
+      lift = 0.1;
+    }
+    camera.fov = fov;
+    camera.position.set(target.x + Math.sin(az) * dist, target.y + lift, target.z + Math.cos(az) * dist);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
+    studioFocus.copy(target);
   });
   return null;
 }
@@ -81,11 +164,13 @@ export function InspectStage() {
     // Seat order (Ah Kit, Uncle Wah, Madam Lin, Mr. Cheung), left to right as the camera sees them.
     return (
       <>
-        {CHARACTERS.map((def, i) => (
-          <group key={def.id} position={[SPOT.x, 0, SPOT.z + (i - 1.5) * LINEUP_GAP]} rotation={[0, YAW, 0]}>
-            <Body def={def} />
-          </group>
-        ))}
+        <group name="inspect-lineup">
+          {CHARACTERS.map((def, i) => (
+            <group key={def.id} position={[SPOT.x, 0, SPOT.z + (1.5 - i) * LINEUP_GAP]} rotation={[0, YAW, 0]}>
+              <Body def={def} />
+            </group>
+          ))}
+        </group>
         <InspectCamera shot={INSPECT.shot} lineup />
       </>
     );
@@ -94,7 +179,7 @@ export function InspectStage() {
   if (!def) return null;
   return (
     <>
-      <group position={SPOT} rotation={[0, YAW, 0]}>
+      <group name="inspect-subject" position={SPOT} rotation={[0, YAW, 0]}>
         <Body def={def} />
       </group>
       <InspectCamera shot={INSPECT.shot} lineup={false} />

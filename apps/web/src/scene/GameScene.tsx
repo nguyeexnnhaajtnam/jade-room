@@ -9,6 +9,7 @@ import { CameraRig } from '../camera/CameraRig';
 import { CharacterSlot } from '../characters/CharacterSlot';
 import { Lighting } from '../environment/Lighting';
 import { Room } from '../environment/Room';
+import { StudioFloor, StudioLighting, studioFocus } from '../environment/StudioLighting';
 import { INSPECT } from '../inspect/inspectParams';
 import { InspectStage } from '../inspect/InspectStage';
 import { PlayerHand } from '../interaction/PlayerHand';
@@ -21,6 +22,13 @@ import { AdaptiveResolution } from '../performance/AdaptiveResolution';
 import { PerfProbe } from '../performance/PerfProbe';
 import { QUALITY_PRESETS, useSettingsStore } from '../stores/settingsStore';
 import { Nameplates } from '../ui/Nameplates';
+
+/** Studio lights aim at the ?cam target (seated review shots) or the table. */
+if (INSPECT.studio && !INSPECT.standing) {
+  const v = (typeof location !== 'undefined' ? new URLSearchParams(location.search).get('cam') ?? '' : '').split(',').map(Number);
+  if (v.length >= 6 && v.every(Number.isFinite)) studioFocus.set(v[3]!, v[4]!, v[5]!);
+  else studioFocus.set(0, 0.9, 0);
+}
 
 function usePageHidden(): boolean {
   const [hidden, setHidden] = useState(() => document.hidden);
@@ -69,14 +77,25 @@ export default function GameScene() {
         stencil: false,
       }}
       onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        // Review studio: neutral tone curve, fixed exposure (no filmic contrast or warm grade).
+        gl.toneMapping = INSPECT.studio ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = INSPECT.studio ? 1.0 : 1.05;
       }}
     >
-      <color attach="background" args={['#060708']} />
-      <fog attach="fog" args={['#0b0908', 6, 18]} />
-      <Lighting preset={preset} />
-      <Room animate={preset.animatedWindow} chairs={!INSPECT.standing} />
+      {INSPECT.studio ? (
+        <>
+          <color attach="background" args={['#7a7b7d']} />
+          <StudioLighting preset={preset} />
+          <StudioFloor />
+        </>
+      ) : (
+        <>
+          <color attach="background" args={['#060708']} />
+          <fog attach="fog" args={['#0b0908', 6, 18]} />
+          <Lighting preset={preset} />
+        </>
+      )}
+      <Room animate={preset.animatedWindow} chairs={!INSPECT.standing} studio={INSPECT.studio} />
       {INSPECT.standing ? (
         <InspectStage />
       ) : (
@@ -92,12 +111,13 @@ export default function GameScene() {
           <TurnMarker />
           {lineup.map(
             (e) =>
-              e.character && (
+              e.character &&
+              (!INSPECT.solo || e.visual === 0) && (
                 // Remount when a character moves to another visual seat (contacts are baked per chair).
                 <CharacterSlot key={`${e.character.id}@${e.visual}`} def={e.character} />
               ),
           )}
-          <Nameplates />
+          {!INSPECT.studio && <Nameplates />}
           <CameraRig />
         </>
       )}

@@ -14,10 +14,18 @@
  *                                                 against earlier milestones)
  *   ?clean                                        hide the HUD
  *   ?cam=yaw,pitch,dist[,tx,ty,tz,fov]            gameplay camera override (camera/CameraRig.tsx)
+ *   ?studio                                       neutral review lighting (environment/StudioLighting):
+ *                                                 grey backdrop, camera-relative key/fill/rim, Neutral
+ *                                                 tone mapping at exposure 1; parlour walls and props
+ *                                                 hidden (table and chairs stay). Review only.
+ *   ?solo                                         seated review: draw only the character in the
+ *                                                 player's chair (no other seated body in frame)
+ *   ?inspect=standing&shot=hand&side=R&hand=pinch hand close-up with a named hand pose applied to
+ *                                                 the standing character (animation/handPoses.ts)
  */
 import { ANIMATION_NAMES, type AnimationName } from '../animation/clipNames';
 
-export type InspectShot = 'front' | 'threequarter' | 'side' | 'rear' | 'face';
+export type InspectShot = 'front' | 'threequarter' | 'side' | 'rear' | 'face' | 'portrait' | 'facethreequarter' | 'hand' | 'handpalm';
 
 export interface InspectParams {
   readonly standing: boolean;
@@ -31,9 +39,15 @@ export interface InspectParams {
   readonly view: number;
   readonly pose: AnimationName | null;
   readonly poseAt: number;
+  /** Neutral review lighting and backdrop. */
+  readonly studio: boolean;
+  /** Hand pose name for the hand close-up shots. */
+  readonly hand: string | null;
+  /** Seated review: only the character in visual seat 0 is drawn. */
+  readonly solo: boolean;
 }
 
-const SHOTS: readonly InspectShot[] = ['front', 'threequarter', 'side', 'rear', 'face'];
+const SHOTS: readonly InspectShot[] = ['front', 'threequarter', 'side', 'rear', 'face', 'portrait', 'facethreequarter', 'hand', 'handpalm'];
 
 function read(): InspectParams {
   const q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -48,6 +62,9 @@ function read(): InspectParams {
     view: ((Number(q.get('view')) || 0) % 4 + 4) % 4,
     pose: (ANIMATION_NAMES as readonly string[]).includes(q.get('pose') ?? '') ? (q.get('pose') as AnimationName) : null,
     poseAt: Math.min(1, Math.max(0, Number(q.get('at') ?? 0.5))),
+    studio: q.has('studio'),
+    hand: q.get('hand'),
+    solo: q.has('solo'),
   };
 }
 

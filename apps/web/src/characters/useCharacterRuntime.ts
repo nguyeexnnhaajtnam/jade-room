@@ -50,8 +50,9 @@ export function useCharacterRuntime(
     [seat, animator],
   );
 
+  // Review captures (?studio) show the body as modelled: no occlusion fade.
   const occluders: Occluder[] =
-    seat === PLAYER_SEAT
+    seat === PLAYER_SEAT && !INSPECT.studio
       ? (
           [
             ['Head', 0.13, [0, 0.1, 0.0]],
