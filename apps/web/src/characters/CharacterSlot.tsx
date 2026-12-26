@@ -40,7 +40,7 @@ export function CharacterSlot({ def }: { def: CharacterDefinition }) {
     <group position={position} rotation={[0, seatYaw(def.seat) + Math.PI, 0]}>
       {def.glbUrl && glbAllowed(def.id) ? (
         <AssetErrorBoundary id={def.id} fallback={placeholder}>
-          <Suspense fallback={placeholder}>
+          <Suspense fallback={null}>
             <GltfCharacterView def={def} url={def.glbUrl} />
           </Suspense>
         </AssetErrorBoundary>

@@ -16,6 +16,7 @@ import { PlayerHand } from '../interaction/PlayerHand';
 import { MahjongTable } from '../mahjong/MahjongTable';
 import { DiscardTiles, ExposedTiles, OpponentHands, WallTiles } from '../mahjong/TableTiles';
 import { useLineup } from '../net/lineup';
+import { useNetStore } from '../net/netStore';
 import { TileResourcesProvider } from '../mahjong/TileResourcesContext';
 import { TurnMarker } from '../mahjong/TurnMarker';
 import { AdaptiveResolution } from '../performance/AdaptiveResolution';
@@ -46,6 +47,13 @@ const FPS_CAP = (() => {
   return Number.isFinite(v) && v >= 1 && v <= 60 ? v : 0;
 })();
 
+const SHOW_MENU_CAST = (() => {
+  if (typeof location === 'undefined') return false;
+  const query = new URLSearchParams(location.search);
+  return ['view', 'pose', 'asset', 'glb', 'clean', 'cam', 'studio', 'solo', 'inspect']
+    .some((parameter) => query.has(parameter));
+})();
+
 function FrameLimiter({ fps }: { fps: number }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
@@ -60,6 +68,8 @@ export default function GameScene() {
   const preset = QUALITY_PRESETS[quality];
   const hidden = usePageHidden();
   const lineup = useLineup();
+  const inRoom = useNetStore((s) => s.room !== null);
+  const showCast = inRoom || SHOW_MENU_CAST;
 
   return (
     <Canvas
@@ -109,7 +119,7 @@ export default function GameScene() {
             <PlayerHand />
           </TileResourcesProvider>
           <TurnMarker />
-          {lineup.map(
+          {showCast && lineup.map(
             (e) =>
               e.character &&
               (!INSPECT.solo || e.visual === 0) && (
@@ -117,7 +127,7 @@ export default function GameScene() {
                 <CharacterSlot key={`${e.character.id}@${e.visual}`} def={e.character} />
               ),
           )}
-          {!INSPECT.studio && <Nameplates />}
+          {showCast && !INSPECT.studio && <Nameplates />}
           <CameraRig />
         </>
       )}
