@@ -4,6 +4,7 @@
  * its discard slot. Read imperatively inside render loops (no React re-render).
  */
 import type { Vec3 } from '../mahjong/layout';
+import type { Seat } from '@jade/shared';
 
 export interface TileFlight {
   readonly tileId: number;
@@ -15,8 +16,10 @@ export interface TileFlight {
 }
 
 const flights = new Map<number, TileFlight>();
+const draws = new Map<Seat, { startMs: number; from: Vec3 }>();
 
 export const visualState = {
+  draws,
   addFlight(f: TileFlight): void {
     flights.set(f.tileId, f);
   },
@@ -28,6 +31,7 @@ export const visualState = {
   },
   clear(): void {
     flights.clear();
+    draws.clear();
   },
   /** Last known world transform of each tile in the player's hand (written by the hand renderer). */
   handTransforms: new Map<number, { pos: Vec3; quat: readonly [number, number, number, number] }>(),

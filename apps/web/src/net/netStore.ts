@@ -21,13 +21,13 @@ import { gameEvents } from '../stores/events';
 import { useGameStore } from '../stores/gameStore';
 import { useInteractionStore } from '../stores/interactionStore';
 import { visualState } from '../stores/visualStore';
-import { handCenter } from '../mahjong/layout';
+import { handCenter, WALL_TILES, wallSlot } from '../mahjong/layout';
 import { cuesFor, type Cue } from './director';
 import { toTableModel } from './tableModel';
 
 const TOKEN_KEY = 'jade.session.v1';
 const NAME_KEY = 'jade.name.v1';
-const DISCARD_FLIGHT_MS = 460;
+const DISCARD_FLIGHT_MS = 900;
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline' | 'replaced';
 
@@ -100,10 +100,17 @@ function playCues(cues: readonly Cue[]) {
       case 'animate':
         gameEvents.emit({ type: 'animate', seat: c.seat, clip: c.clip });
         break;
-      case 'drawn':
+      case 'drawn': {
+        const table = useGameStore.getState().table;
+        if (table.active) {
+          const index = c.replacement ? WALL_TILES - 1 - table.wallTailTaken : table.wallHeadTaken;
+          visualState.draws.set(c.seat, { startMs: performance.now(), from: wallSlot(index, table.wallBreak).position });
+        }
         gameEvents.emit({ type: 'tileDrawn', seat: c.seat });
         break;
+      }
       case 'discarded': {
+        visualState.draws.delete(c.seat);
         const own = c.seat === 0 ? visualState.handTransforms.get(c.tileId) : undefined;
         const from = own?.pos ?? handCenter(c.seat);
         const fromQuat = own?.quat ?? ([0, 0, 0, 1] as const);

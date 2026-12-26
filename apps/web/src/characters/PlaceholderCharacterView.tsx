@@ -21,6 +21,7 @@ export function PlaceholderCharacterView({ def }: { def: CharacterDefinition }) 
       animator: built.animator,
       attachments: built.character.attachments,
       head: built.character.bones.Head,
+      rightHand: built.character.bones.Hand_R,
       stats: built.character.stats,
       placeholder: true,
     });

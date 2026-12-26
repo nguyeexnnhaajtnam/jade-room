@@ -47,13 +47,13 @@ export const HAND_POSES: Readonly<Record<HandPoseName, HandPose>> = {
     ring: d([18, 24, 14], -2),
     pinky: d([22, 26, 16], -5),
   },
-  /** Resting on the table: fingers nearly flat, slightly open. */
+  /** Resting near the rail: soft finger cascade with the thumb tucked in. */
   restTable: {
-    thumb: d([6, 6, 6], 2, 10),
-    index: d([6, 10, 6], 4),
-    middle: d([8, 12, 8], 0),
-    ring: d([10, 14, 8], -3),
-    pinky: d([12, 16, 10], -7),
+    thumb: d([10, 12, 10], -5, 25),
+    index: d([12, 16, 8], 1),
+    middle: d([15, 19, 10], 0),
+    ring: d([19, 23, 12], -1),
+    pinky: d([23, 27, 14], -2),
   },
   /** Approaching a tile: hand open, thumb drawn away from the fingers to make room. */
   reach: {

@@ -1,12 +1,14 @@
-/** Wind compass at the table centre; the active seat's side glows jade. */
+/** Wind compass at the table centre; the jade arc shows the active turn's time left. */
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
+import { remainingMs, useNetStore } from '../net/netStore';
 import { useDisposable } from '../performance/useDisposable';
 import { useGameStore } from '../stores/gameStore';
 import { TABLE_TOP_Y, seatYaw } from './layout';
 
 const CJK = '"Noto Serif TC", "PMingLiU", "MingLiU", "Songti TC", "SimSun", serif';
+const ARC_SEGMENTS = 96;
 
 /** Seat winds by visual seat; the local player (+Z) is at the bottom once laid flat. */
 function compassTexture(winds: readonly number[]): THREE.CanvasTexture {
@@ -57,15 +59,21 @@ export function TurnMarker() {
   }, [windKey]);
   const seat = useGameStore((s) => s.table.activeSeat);
   const arc = useRef<THREE.Group>(null);
-  const t = useRef(0);
+  const ring = useRef<THREE.RingGeometry>(null);
   useFrame((_, dt) => {
-    t.current += dt;
-    if (!arc.current) return;
+    if (!arc.current || !ring.current) return;
     const target = seat === null ? arc.current.rotation.y : seatYaw(seat);
     let d = target - arc.current.rotation.y;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     arc.current.rotation.y += d * (1 - Math.exp(-8 * dt));
-    res.glow.opacity = seat === null ? 0 : 0.65 + 0.25 * Math.sin(t.current * 3);
+    const { room, update, clockOffset } = useNetStore.getState();
+    const deadline = update?.deadline;
+    const total = room?.settings.turnTimeoutMs;
+    const fraction = seat !== null && deadline?.kind === 'turn' && total
+      ? Math.min(1, remainingMs(deadline.at, clockOffset) / total)
+      : 0;
+    // Each angular segment is two indexed triangles. Trim the existing mesh in place.
+    ring.current.setDrawRange(0, Math.ceil(fraction * ARC_SEGMENTS) * 6);
   });
   return (
     <group position={[0, TABLE_TOP_Y + 0.004, 0]}>
@@ -74,7 +82,7 @@ export function TurnMarker() {
       </mesh>
       <group ref={arc}>
         <mesh rotation={[-Math.PI / 2, 0, -Math.PI / 2 - 0.5]} position={[0, 0.001, 0]} material={res.glow}>
-          <ringGeometry args={[0.06, 0.068, 24, 1, 0, 1.0]} />
+          <ringGeometry ref={ring} args={[0.06, 0.068, ARC_SEGMENTS, 1, 0, 1.0]} />
         </mesh>
       </group>
     </group>

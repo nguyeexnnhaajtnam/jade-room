@@ -17,6 +17,7 @@ import { WALL_TILES, bonusSlot, discardSlot, faceDown, handSlot, meldSlot, wallS
 import { createInstancedTileGeometry } from './tileResources';
 import { useTileResources } from './TileResourcesContext';
 import { IVORY_CELL } from './tileArt';
+import { drawTilePose, tileGrip } from './tileGrip';
 
 const PLAYER_SEAT: Seat = 0;
 
@@ -73,6 +74,19 @@ export function OpponentHands() {
     uvOffsets.needsUpdate = true;
     mesh.instanceMatrix.needsUpdate = true;
   }, [mesh, uvOffsets, hands, drawnSeat]);
+  useFrame(() => {
+    if (drawnSeat === null || drawnSeat === PLAYER_SEAT || !visualState.draws.has(drawnSeat)) return;
+    const hand = hands[drawnSeat]!;
+    if (hand.length === 0) return;
+    let index = hand.length - 1;
+    for (let seat = 1; seat < drawnSeat; seat++) index += hands[seat]!.length;
+    const slot = handSlot(drawnSeat, hand.length - 1, hand.length, true);
+    _pos.set(...slot.position);
+    placementQuaternion(slot, _qa);
+    drawTilePose(drawnSeat, performance.now(), _pos, _qa);
+    setInstanceTRS(mesh, index, _pos, _qa);
+    mesh.instanceMatrix.needsUpdate = true;
+  });
   useEffect(() => () => mesh.dispose(), [mesh]);
   return <primitive object={mesh} />;
 }
@@ -82,6 +96,8 @@ const _to = new THREE.Vector3();
 const _pos = new THREE.Vector3();
 const _qa = new THREE.Quaternion();
 const _qb = new THREE.Quaternion();
+const _grip = new THREE.Vector3();
+const _gripQuat = new THREE.Quaternion();
 
 export function DiscardTiles() {
   const { mesh, uvOffsets } = useInstancedTiles(WALL_TILES);
@@ -125,6 +141,18 @@ export function DiscardTiles() {
       _qa.set(...f.fromQuat);
       placementQuaternion(slot, _qb);
       _qa.slerp(_qb, Math.min(1, k * 1.25));
+      if (tileGrip(e.seat, 'discard', _grip, _gripQuat)) {
+        const elapsed = now - f.startMs;
+        if (elapsed < 700) {
+          const pickup = THREE.MathUtils.smoothstep(elapsed, 160, 300);
+          _pos.set(...f.from).lerp(_grip, pickup);
+          _qa.set(...f.fromQuat).slerp(_gripQuat, pickup);
+        } else {
+          const release = THREE.MathUtils.smoothstep(elapsed, 700, f.durationMs);
+          _pos.lerpVectors(_grip, _to, release);
+          _qa.copy(_gripQuat).slerp(_qb, release);
+        }
+      }
       setInstanceTRS(mesh, i, _pos, _qa);
       if (k >= 1) {
         visualState.endFlight(e.tileId);

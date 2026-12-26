@@ -38,6 +38,7 @@ export function CameraRig() {
   const cur = useRef<OrbitState>({ ...CAMERA_MODES.shoulder.home, distance: CAMERA_MODES.shoulder.home.distance + 0.35 });
   const target = useRef(new THREE.Vector3(...CAMERA_MODES.shoulder.target));
   const fov = useRef(CAMERA_MODES.shoulder.fov);
+  const previousMode = useRef(mode);
 
   useEffect(() => {
     goal.current = { ...CAMERA_MODES[mode].home };
@@ -83,7 +84,7 @@ export function CameraRig() {
       nudge(0, 0, Math.sign(e.deltaY) * Math.min(0.12, Math.abs(e.deltaY) * 0.0012));
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLElement && (e.target.closest('input, textarea, select') || e.target.isContentEditable)) return;
       const s = useSettingsStore.getState();
       switch (e.key) {
         case 'ArrowLeft':
@@ -113,6 +114,10 @@ export function CameraRig() {
         case 'T':
           s.setCameraMode(s.cameraMode === 'tactical' ? 'shoulder' : 'tactical');
           break;
+        case 'v':
+        case 'V':
+          if (!e.repeat) s.setCameraMode(s.cameraMode === 'firstPerson' ? 'shoulder' : 'firstPerson');
+          break;
         default:
           return;
       }
@@ -138,7 +143,16 @@ export function CameraRig() {
 
   useFrame(({ size }, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
-    const l = CAMERA_MODES[useSettingsStore.getState().cameraMode];
+    const activeMode = useSettingsStore.getState().cameraMode;
+    const l = CAMERA_MODES[activeMode];
+    if (activeMode !== previousMode.current) {
+      if (activeMode === 'firstPerson' || previousMode.current === 'firstPerson') {
+        cur.current = { ...l.home };
+        target.current.set(...l.target);
+        fov.current = l.fov;
+      }
+      previousMode.current = activeMode;
+    }
     // Narrow (portrait) screens: widen the vertical FOV so all opponents stay in frame.
     const aspect = size.width / Math.max(1, size.height);
     const portraitBoost = aspect < 1.4 ? Math.min(28, (1.4 - aspect) * 40) : 0;
@@ -153,8 +167,13 @@ export function CameraRig() {
     fov.current = damp(fov.current, l.fov + portraitBoost, 4, dt);
     const t: V3 = [target.current.x, target.current.y, target.current.z];
     const p = orbitPosition(t, c);
-    camera.position.set(p[0], p[1], p[2]);
-    camera.lookAt(target.current);
+    if (activeMode === 'firstPerson') {
+      camera.position.set(...t);
+      camera.lookAt(2 * t[0] - p[0], 2 * t[1] - p[1], 2 * t[2] - p[2]);
+    } else {
+      camera.position.set(...p);
+      camera.lookAt(target.current);
+    }
     if (Math.abs(camera.fov - fov.current) > 1e-3) {
       camera.fov = fov.current;
       camera.updateProjectionMatrix();

@@ -13,7 +13,7 @@ import { toVisual } from './tableModel';
 
 export type Cue =
   | { readonly type: 'animate'; readonly seat: Seat; readonly clip: AnimationName }
-  | { readonly type: 'drawn'; readonly seat: Seat }
+  | { readonly type: 'drawn'; readonly seat: Seat; readonly replacement: boolean }
   | { readonly type: 'discarded'; readonly seat: Seat; readonly tileId: number }
   | { readonly type: 'meld'; readonly seat: Seat }
   | { readonly type: 'result'; readonly won: boolean };
@@ -27,7 +27,7 @@ export function cuesFor(events: readonly EventView[], viewer: Seat): Cue[] {
         for (const s of [0, 1, 2, 3] as Seat[]) out.push({ type: 'animate', seat: s, clip: s === 0 ? 'lookAtTiles' : 'idle' });
         break;
       case 'tileDrawn':
-        out.push({ type: 'animate', seat: v(e.seat), clip: 'draw' }, { type: 'drawn', seat: v(e.seat) });
+        out.push({ type: 'animate', seat: v(e.seat), clip: 'draw' }, { type: 'drawn', seat: v(e.seat), replacement: e.replacement });
         break;
       case 'bonusExposed':
         out.push({ type: 'animate', seat: v(e.seat), clip: 'pong' }, { type: 'meld', seat: v(e.seat) });

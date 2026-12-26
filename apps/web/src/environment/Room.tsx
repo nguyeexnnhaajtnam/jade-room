@@ -122,14 +122,13 @@ function useRoomMaterials() {
       shadeInner: new THREE.MeshStandardMaterial({
         color: '#f3e6c8',
         emissive: '#ffcf8a',
-        emissiveIntensity: 0.6,
+        emissiveIntensity: 0.35,
         side: THREE.BackSide,
       }),
       bulb: new THREE.MeshStandardMaterial({
-        color: '#fff2d6',
-        emissive: '#ffcf8a',
-        emissiveIntensity: 6,
-        toneMapped: false,
+        color: '#ffe4b3',
+        emissive: '#ffc475',
+        emissiveIntensity: 1.5,
       }),
       crtScreen: new THREE.MeshStandardMaterial({
         color: '#0b1418',

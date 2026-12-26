@@ -84,7 +84,7 @@ export function GltfCharacterView({ def, url }: { def: CharacterDefinition; url:
     // Load-time measurement for asset reports: fetch + parse + clip baking up to first mount.
     performance.mark(`asset:${def.id}:ready`);
     built.animator.start();
-    registerRig(def.seat, { id: def.id, animator: built.animator, attachments: null, head: built.bones.Head ?? null, stats: built.stats, placeholder: false });
+    registerRig(def.seat, { id: def.id, animator: built.animator, attachments: null, head: built.bones.Head ?? null, rightHand: built.bones.Hand_R ?? null, stats: built.stats, placeholder: false });
     return () => {
       unregisterRig(def.seat);
       built.animator.dispose();

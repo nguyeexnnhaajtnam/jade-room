@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type QualityLevel = 'low' | 'medium' | 'high';
-export type CameraMode = 'shoulder' | 'tactical';
+export type CameraMode = 'shoulder' | 'firstPerson' | 'tactical';
 
 export interface QualityPreset {
   readonly dpr: readonly [number, number];

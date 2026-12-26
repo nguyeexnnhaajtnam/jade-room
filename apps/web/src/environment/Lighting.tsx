@@ -48,11 +48,11 @@ export function Lighting({ preset }: { preset: QualityPreset }) {
         ref={spot}
         position={[0, 1.98, 0]}
         angle={0.95}
-        penumbra={0.75}
-        intensity={15}
+        penumbra={0.9}
+        intensity={9}
         decay={2}
         distance={7}
-        color="#ffbf80"
+        color="#ffc982"
         castShadow={preset.shadows}
       />
       {/*

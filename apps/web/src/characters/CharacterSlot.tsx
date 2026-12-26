@@ -7,6 +7,7 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { SEAT_Z, seatToWorld, seatYaw } from '../mahjong/layout';
 import { glbAllowed } from '../inspect/inspectParams';
+import { useSettingsStore } from '../stores/settingsStore';
 import type { CharacterDefinition } from './definitions';
 import { GltfCharacterView } from './GltfCharacterView';
 import { PlaceholderCharacterView } from './PlaceholderCharacterView';
@@ -34,10 +35,11 @@ export class AssetErrorBoundary extends Component<BoundaryProps, { failed: boole
 }
 
 export function CharacterSlot({ def }: { def: CharacterDefinition }) {
+  const visible = useSettingsStore((s) => def.seat !== 0 || s.cameraMode !== 'firstPerson');
   const position = seatToWorld(def.seat, [def.seatOffsetX ?? 0, 0, SEAT_Z]) as [number, number, number];
   const placeholder = <PlaceholderCharacterView def={def} />;
   return (
-    <group position={position} rotation={[0, seatYaw(def.seat) + Math.PI, 0]}>
+    <group visible={visible} position={position} rotation={[0, seatYaw(def.seat) + Math.PI, 0]}>
       {def.glbUrl && glbAllowed(def.id) ? (
         <AssetErrorBoundary id={def.id} fallback={placeholder}>
           <Suspense fallback={null}>

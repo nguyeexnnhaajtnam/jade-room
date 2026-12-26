@@ -9,6 +9,7 @@ export interface LiveRig {
   readonly animator: CharacterAnimator;
   readonly attachments: AttachmentPoints | null;
   readonly head: THREE.Object3D | null;
+  readonly rightHand: THREE.Object3D | null;
   readonly stats: { triangles: number; bones: number; materials: number } | null;
   readonly placeholder: boolean;
 }

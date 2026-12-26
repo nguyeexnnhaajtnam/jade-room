@@ -32,6 +32,15 @@ export const CAMERA_MODES: Record<CameraMode, OrbitLimits> = {
     distance: [0.8, 1.6],
     fov: 54,
   },
+  // Seated eye position. Yaw and pitch rotate the view around this fixed point.
+  firstPerson: {
+    target: [-0.08, 1.23, 0.61],
+    home: { yaw: 0, pitch: 0.56, distance: 1 },
+    yaw: [-0.55, 0.55],
+    pitch: [0.1, 0.95],
+    distance: [1, 1],
+    fov: 76,
+  },
   // Elevated tactical view of the whole table.
   tactical: {
     // Stays below the pendant lamp (y ≈ 2.05) so the shade never blocks the view.

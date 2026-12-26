@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { setInstanceTRS, setKind, placementQuaternion } from '../mahjong/instancing';
 import { HAND_Z, TABLE_TOP_Y, handSlot } from '../mahjong/layout';
 import { useInstancedTiles } from '../mahjong/TableTiles';
+import { drawTilePose } from '../mahjong/tileGrip';
 import { IVORY_CELL } from '../mahjong/tileArt';
 import { gameEvents } from '../stores/events';
 import { useGameStore } from '../stores/gameStore';
@@ -62,6 +63,7 @@ export function PlayerHand() {
     if (dbg) dbg.handScreen = [];
     const { hoveredTileId, selectedTileId } = useInteractionStore.getState();
     const separate = drawnTileId !== null && hand[hand.length - 1]?.id === drawnTileId;
+    const now = performance.now();
     hand.forEach((tile, i) => {
       const slot = handSlot(PLAYER_SEAT, i, hand.length, separate);
       const selected = tile.id === selectedTileId;
@@ -79,11 +81,14 @@ export function PlayerHand() {
       }
       a.pos.set(damp(a.pos.x, _target.x, 14, dt), damp(a.pos.y, _target.y, 16, dt), damp(a.pos.z, _target.z, 14, dt));
       a.quat.slerp(_q, 1 - Math.exp(-14 * dt));
-      setInstanceTRS(mesh, i, a.pos, a.quat);
+      _target.copy(a.pos);
+      _q.copy(a.quat);
+      if (tile.id === drawnTileId) drawTilePose(PLAYER_SEAT, now, _target, _q);
+      setInstanceTRS(mesh, i, _target, _q);
       mesh.setColorAt(i, selected ? SELECTED : hovered ? HOVER : WHITE);
-      visualState.handTransforms.set(tile.id, { pos: [a.pos.x, a.pos.y, a.pos.z], quat: [a.quat.x, a.quat.y, a.quat.z, a.quat.w] });
+      visualState.handTransforms.set(tile.id, { pos: [_target.x, _target.y, _target.z], quat: [_q.x, _q.y, _q.z, _q.w] });
       if (dbg) {
-        const p = a.pos.clone().project(camera);
+        const p = _target.clone().project(camera);
         dbg.handScreen.push({ id: tile.id, x: ((p.x + 1) / 2) * size.width, y: ((1 - p.y) / 2) * size.height });
       }
     });

@@ -54,6 +54,17 @@ export function TopBar({ subtitle }: { subtitle?: string }) {
         <div className="group" role="group" aria-label="Camera">
           <span className="label">Camera</span>
           <button
+            className={s.cameraMode === 'firstPerson' ? 'on' : ''}
+            aria-pressed={s.cameraMode === 'firstPerson'}
+            onClick={() => {
+              click();
+              s.setCameraMode(s.cameraMode === 'firstPerson' ? 'shoulder' : 'firstPerson');
+            }}
+            title="Toggle first-person camera (V)"
+          >
+            First person
+          </button>
+          <button
             className={s.cameraMode === 'tactical' ? 'on' : ''}
             onClick={() => {
               click();
