@@ -21,7 +21,7 @@ bought, and none needs a subscription.
 | Base mesh, shape targets, `game_engine` rig | MakeHuman 1.x system assets (via MPFB 2.0.18) | MakeHuman team / Data Collection AB | CC0 / CC0 | makehuman_system_assets |
 | Eyes | `high-poly` + `brown` material | MakeHuman team | CC0 / CC0 (material: header only, CC0) | makehuman_system_assets |
 
-## Quaternius cast (`apps/web/public/assets/characters/quaternius_*.glb`, opt-in)
+## Quaternius cast (`apps/web/public/assets/characters/quaternius_*.glb`, shown by default)
 
 | Part | Asset | Author | Licence | Source |
 | --- | --- | --- | --- | --- |

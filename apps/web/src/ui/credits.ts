@@ -93,7 +93,7 @@ export const ATTRIBUTED_ASSETS: readonly AttributedAsset[] = [
 /** CC0 assets: no attribution required, credited anyway. */
 export const CC0_ASSETS: readonly { readonly what: string; readonly author: string; readonly source: string }[] = [
   {
-    what: 'Universal Base Characters (Standard): bodies of the optional Quaternius cast',
+    what: 'Universal Base Characters (Standard): bodies of the cast',
     author: 'Quaternius',
     source: 'https://quaternius.com/packs/universalbasecharacters.html',
   },

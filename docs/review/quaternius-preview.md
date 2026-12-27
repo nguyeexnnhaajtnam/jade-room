@@ -1,7 +1,7 @@
 # Quaternius cast
 
 Ah Kit, Uncle Wah, Madam Lin and Mr. Cheung rebuilt on Quaternius' Universal Base Characters.
-Localhost only, on by default there; `?quaternius=0` shows the previous characters. Automated browsers
+On by default; `?quaternius=0` shows the previous characters. Automated browsers
 (Playwright) must pass `?quaternius`.
 
 - Lineup: `/?quaternius&inspect=standing&who=all&studio&clean`
