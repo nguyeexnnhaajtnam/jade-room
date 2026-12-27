@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyClick, applySync, useInteractionStore } from '../stores/interactionStore';
-import { flightProgress } from '../stores/visualStore';
+import { DISCARD_LAND_MS, OWN_DISCARD_MS, dropHeight, ownDiscardProgress } from '../stores/visualStore';
 import { gameEvents } from '../stores/events';
 
 describe('interaction transitions', () => {
@@ -33,12 +33,18 @@ describe('interaction transitions', () => {
   });
 });
 
-describe('visual flight', () => {
-  it('eases from 0 to 1 and clamps', () => {
-    const f = { tileId: 1, from: [0, 0, 0] as const, fromQuat: [0, 0, 0, 1] as const, startMs: 100, durationMs: 400 };
-    expect(flightProgress(f, 50)).toBe(0);
-    expect(flightProgress(f, 300)).toBeGreaterThan(0.5);
-    expect(flightProgress(f, 900)).toBe(1);
+describe('tile placement', () => {
+  it('shows a tile only when it is set down, then only lowers it', () => {
+    expect(dropHeight(-400, DISCARD_LAND_MS)).toBeNull();
+    expect(dropHeight(DISCARD_LAND_MS - 1, DISCARD_LAND_MS)).toBeNull();
+    const heights = [0, 60, 120, 180].map((t) => dropHeight(DISCARD_LAND_MS + t, DISCARD_LAND_MS)!);
+    expect(heights).toEqual([...heights].sort((a, b) => b - a));
+    expect(heights.at(-1)).toBe(0);
+  });
+
+  it('slides the own discard straight to its slot', () => {
+    expect(ownDiscardProgress(0)).toBe(0);
+    expect(ownDiscardProgress(OWN_DISCARD_MS)).toBe(1);
   });
 });
 

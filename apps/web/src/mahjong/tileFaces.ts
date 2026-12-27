@@ -9,13 +9,13 @@ export type FaceSuit = 'characters' | 'dots' | 'bamboo' | 'winds' | 'dragons' | 
 
 const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'] as const;
 const WINDS = ['東', '南', '西', '北'] as const;
-const WIND_NAMES = ['East', 'South', 'West', 'North'] as const;
+export const WIND_NAMES = ['Đông', 'Nam', 'Tây', 'Bắc'] as const;
 const DRAGONS = ['中', '發', '白'] as const;
-const DRAGON_NAMES = ['Red Dragon', 'Green Dragon', 'White Dragon'] as const;
+const DRAGON_NAMES = ['Trung', 'Phát', 'Bạch'] as const;
 const FLOWERS = ['梅', '蘭', '菊', '竹'] as const;
-const FLOWER_NAMES = ['Plum', 'Orchid', 'Chrysanthemum', 'Bamboo'] as const;
+const FLOWER_NAMES = ['Mai', 'Lan', 'Cúc', 'Trúc'] as const;
 const SEASONS = ['春', '夏', '秋', '冬'] as const;
-const SEASON_NAMES = ['Spring', 'Summer', 'Autumn', 'Winter'] as const;
+const SEASON_NAMES = ['Xuân', 'Hạ', 'Thu', 'Đông'] as const;
 
 export interface FaceInfo {
   readonly kind: Kind;
@@ -36,22 +36,22 @@ export function faceInfo(kind: Kind): FaceInfo {
     const rank = rankOf(kind);
     const suit: FaceSuit = kind < 9 ? 'characters' : kind < 18 ? 'dots' : 'bamboo';
     const zh = { characters: '萬', dots: '筒', bamboo: '索' }[suit as 'characters'];
-    const en = { characters: 'Characters', dots: 'Dots', bamboo: 'Bamboo' }[suit as 'characters'];
-    return { kind, suit, rank, name: `${rank} ${en}`, chinese: `${NUMERALS[rank - 1]}${zh}`, glyph: NUMERALS[rank - 1]! };
+    const vi = { characters: 'Vạn', dots: 'Đồng', bamboo: 'Sách' }[suit as 'characters'];
+    return { kind, suit, rank, name: `${rank} ${vi}`, chinese: `${NUMERALS[rank - 1]}${zh}`, glyph: NUMERALS[rank - 1]! };
   }
   if (kind < 31) {
     const r = kind - 27;
-    return { kind, suit: 'winds', rank: r + 1, name: `${WIND_NAMES[r]} Wind`, chinese: `${WINDS[r]}風`, glyph: WINDS[r]! };
+    return { kind, suit: 'winds', rank: r + 1, name: `Gió ${WIND_NAMES[r]}`, chinese: `${WINDS[r]}風`, glyph: WINDS[r]! };
   }
   if (kind < 34) {
     const r = kind - 31;
     return { kind, suit: 'dragons', rank: r + 1, name: DRAGON_NAMES[r]!, chinese: DRAGONS[r]!, glyph: DRAGONS[r]! };
   }
   const n = bonusNumber(kind);
-  if (isFlower(kind)) return { kind, suit: 'flowers', rank: n, name: `Flower ${n} · ${FLOWER_NAMES[n - 1]}`, chinese: FLOWERS[n - 1]!, glyph: FLOWERS[n - 1]! };
-  if (isSeason(kind)) return { kind, suit: 'seasons', rank: n, name: `Season ${n} · ${SEASON_NAMES[n - 1]}`, chinese: SEASONS[n - 1]!, glyph: SEASONS[n - 1]! };
+  if (isFlower(kind)) return { kind, suit: 'flowers', rank: n, name: `Hoa ${n} · ${FLOWER_NAMES[n - 1]}`, chinese: FLOWERS[n - 1]!, glyph: FLOWERS[n - 1]! };
+  if (isSeason(kind)) return { kind, suit: 'seasons', rank: n, name: `Mùa ${n} · ${SEASON_NAMES[n - 1]}`, chinese: SEASONS[n - 1]!, glyph: SEASONS[n - 1]! };
   throw new RangeError(`Invalid tile kind: ${kind}`);
 }
 
-export const WIND_LABELS = ['東 East', '南 South', '西 West', '北 North'] as const;
+export const WIND_LABELS = ['東 Đông', '南 Nam', '西 Tây', '北 Bắc'] as const;
 export const WIND_GLYPHS = WINDS;

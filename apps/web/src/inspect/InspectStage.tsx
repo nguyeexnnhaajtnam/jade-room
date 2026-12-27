@@ -11,6 +11,7 @@ import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { CHARACTERS, characterById, type CharacterDefinition } from '../characters/definitions';
+import { withQuaternius } from '../characters/quaterniusCast';
 import { buildPlaceholderCharacter } from '../characters/placeholderBuilder';
 import { prepareCharacterMaterial } from '../characters/materialSetup';
 import { HAND_POSES, handRotations, type HandPose, type HandPoseName } from '../animation/handPoses';
@@ -159,7 +160,8 @@ function InspectCamera({ shot, lineup }: { shot: InspectShot; lineup: boolean })
   return null;
 }
 
-function Body({ def }: { def: CharacterDefinition }) {
+function Body({ def: base }: { def: CharacterDefinition }) {
+  const def = withQuaternius(base, false);
   return def.glbUrl && glbAllowed(def.id) ? <GlbBody def={def} url={def.glbUrl} /> : <PlaceholderBody def={def} />;
 }
 
@@ -179,12 +181,15 @@ export function InspectStage() {
       </>
     );
   }
-  const def = characterById(INSPECT.who);
+  const isQuaternius = INSPECT.who === 'quaternius';
+  const def = isQuaternius ? characterById('youngster') : characterById(INSPECT.who);
   if (!def) return null;
   return (
     <>
       <group name="inspect-subject" position={SPOT} rotation={[0, YAW, 0]}>
-        <Body def={def} />
+        {isQuaternius
+          ? <GlbBody def={def} url={`${import.meta.env.BASE_URL}assets/characters/quaternius-preview.glb`} />
+          : <Body def={def} />}
       </group>
       <InspectCamera shot={INSPECT.shot} lineup={false} />
     </>

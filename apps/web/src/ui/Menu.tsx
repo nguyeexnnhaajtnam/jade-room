@@ -7,12 +7,14 @@ export function Menu() {
   const session = useNetStore((s) => s.session);
   const status = useNetStore((s) => s.status);
   const busy = useNetStore((s) => s.busy);
-  const { createRoom, joinRoom, rename } = useNetStore.getState();
+  const roomMissing = useNetStore((s) => s.error?.code === 'ROOM_NOT_FOUND');
+  const { createRoom, joinRoom, rename, clearError } = useNetStore.getState();
   const [name, setName] = useState('');
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(() => (new URLSearchParams(location.search).get('room') ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
   const [rounds, setRounds] = useState(1);
   const [claimSec, setClaimSec] = useState(15);
   const online = status === 'online' && session;
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && !import.meta.env.VITE_SERVER_URL;
 
   const saveName = async () => {
     const n = name.trim();
@@ -24,13 +26,13 @@ export function Menu() {
       <div className="title">
         <div className="zh">翡翠廳</div>
         <div className="en">Jade Room</div>
-        <div className="dim">Hong Kong Old Style mahjong for four friends · game points only</div>
+        <div className="dim">Mạt chược Hồng Kông cho bốn người · Chỉ tính điểm trong game</div>
       </div>
-      {!online && <div className="dim">{status === 'offline' ? 'Cannot reach the server — retrying…' : 'Connecting…'}</div>}
+      {!online && <div className="dim">{status === 'offline' ? 'Mất kết nối. Đang thử lại…' : 'Đang kết nối…'}</div>}
       {online && (
         <>
           <label className="field">
-            <span>Your name</span>
+            <span>Tên hiển thị</span>
             <input
               data-testid="name-input"
               value={name}
@@ -42,21 +44,21 @@ export function Menu() {
           </label>
           <div className="menu-cols">
             <section>
-              <h3>Create a private room</h3>
+              <h3>Tạo phòng riêng</h3>
               <label className="field">
-                <span>Length</span>
+                <span>Số vòng</span>
                 <select value={rounds} onChange={(e) => setRounds(Number(e.target.value))}>
-                  <option value={1}>East round only (≥ 4 hands)</option>
-                  <option value={2}>East + South</option>
-                  <option value={4}>Full match (4 winds)</option>
+                  <option value={1}>Vòng Đông (ít nhất 4 ván)</option>
+                  <option value={2}>Đông và Nam</option>
+                  <option value={4}>Đủ 4 vòng gió</option>
                 </select>
               </label>
               <label className="field">
-                <span>Claim time</span>
+                <span>Thời gian tranh quân</span>
                 <select value={claimSec} onChange={(e) => setClaimSec(Number(e.target.value))}>
                   {[8, 15, 25].map((s) => (
                     <option key={s} value={s}>
-                      {s} seconds
+                      {s} giây
                     </option>
                   ))}
                 </select>
@@ -71,19 +73,35 @@ export function Menu() {
                   await createRoom({ rounds: rounds as 1 | 2 | 4, claimTimeoutMs: claimSec * 1000 });
                 }}
               >
-                Create room
+                Tạo phòng
               </button>
+              {local && (
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    click();
+                    await saveName();
+                    const { startLocalPractice } = await import('../net/localPractice');
+                    await startLocalPractice();
+                  }}
+                >
+                  Luyện tập với bot
+                </button>
+              )}
             </section>
             <section>
-              <h3>Join with a code</h3>
+              <h3>Vào phòng bằng mã</h3>
               <label className="field">
-                <span>Room code</span>
+                <span>Mã phòng</span>
                 <input
                   data-testid="code-input"
                   value={code}
                   maxLength={6}
                   placeholder="ABC234"
-                  onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+                    if (roomMissing) clearError();
+                  }}
                 />
               </label>
               <button
@@ -96,8 +114,9 @@ export function Menu() {
                   await joinRoom(code);
                 }}
               >
-                Join room
+                Vào phòng
               </button>
+              {roomMissing && <p className="room-missing" role="alert">Không tìm thấy phòng này. Hãy xin link mới từ chủ phòng hoặc chọn Tạo phòng để chơi bàn mới.</p>}
             </section>
           </div>
         </>

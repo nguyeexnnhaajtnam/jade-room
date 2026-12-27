@@ -7,10 +7,10 @@
  */
 import type { Seat } from '@jade/shared';
 import type { Posture } from '../animation/clipLibrary';
-import type { Proportions } from './skeleton';
+import type { Proportions, V3 } from './skeleton';
 
 export type HairStyle = 'sidePart' | 'cropped' | 'chignon' | 'slickBack';
-export type Outfit = 'retroShirt' | 'singlet' | 'cheongsam' | 'suit';
+export type Outfit = 'retroShirt' | 'cardigan' | 'cheongsam' | 'suit';
 
 export interface Appearance {
   readonly skin: string;
@@ -82,7 +82,7 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hair: '#141210',
       hairStyle: 'sidePart',
       outfit: 'retroShirt',
-      cloth: '#e9e4d6',
+      cloth: '#e8dac0',
       cloth2: '#2b2c31',
       accent: '#5a3b24',
       shoes: '#1a1715',
@@ -102,8 +102,8 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hipHalf: 0.09,
       // Hands rest just behind the table edge, turned inward, so fingers stay in front of the tile row.
       // (Pose baking also clears hands from the table and tiles; see animation/contacts.ts.)
-      restL: { target: [0.2, 0.8, 0.165], pole: [0.6, 0.4, -0.4], palm: 'down', yaw: -50, pitch: -4 },
-      restR: { target: [-0.29, 0.8, 0.165], pole: [-0.7, 0.4, -0.4], palm: 'down', yaw: 45, pitch: -4 },
+      restL: { target: [0.20, 0.70, 0.10], pole: [0.6, 0.4, -0.4], palm: 'down', yaw: -12, pitch: 10 },
+      restR: { target: [-0.24, 0.8, 0.165], pole: [-0.7, 0.4, -0.4], palm: 'down', yaw: 15, pitch: -4 },
       // Young and restless: shoulders slightly rounded over the table, looks around more, hands a
       // little tense.
       shoulders: -3,
@@ -132,15 +132,15 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
     proportions: { height: 0.98, shoulderHalf: 0.19, hipHalf: 0.095 },
     appearance: {
       skin: '#b5866a',
-      hair: '#3b3734',
+      hair: '#605852',
       hairStyle: 'cropped',
-      outfit: 'singlet',
-      cloth: '#ece9e0',
-      cloth2: '#4b4535',
+      outfit: 'cardigan',
+      cloth: '#ae8b61',
+      cloth2: '#4d5039',
       accent: '#3a2a1c',
       shoes: '#3b2a1e',
       lips: '#a06450',
-      belly: 0.045,
+      belly: 0.062,
       feminine: false,
       brow: 'soft',
     },
@@ -155,7 +155,7 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hipHalf: 0.095,
       // Left hand on the thigh, well behind the table edge: the slab is only ~1 cm above his lap.
       restL: { target: [0.2, 0.7, 0.09], pole: [0.6, 0.0, -0.3], palm: 'down', yaw: -10, pitch: 18 },
-      restR: { target: [-0.15, 0.8, 0.17], pole: [-0.6, 0.4, -0.4], palm: 'down', yaw: 50, pitch: -4 },
+      restR: { target: [-0.19, 0.8, 0.17], pole: [-0.6, 0.4, -0.4], palm: 'down', yaw: 14, pitch: -4 },
       // The regular: sits back, left hand loose on the thigh, rounded shoulders, head cocked.
       restHandL: 'relaxed',
       shoulders: -5,
@@ -187,8 +187,8 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hair: '#16110f',
       hairStyle: 'chignon',
       outfit: 'cheongsam',
-      cloth: '#6b1420',
-      cloth2: '#6b1420',
+      cloth: '#702b38',
+      cloth2: '#702b38',
       accent: '#c9a34a',
       shoes: '#120d0c',
       lips: '#9e1f2a',
@@ -205,8 +205,8 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       footZ: 0.38,
       height: 0.95,
       hipHalf: 0.085,
-      restL: { target: [0.11, 0.8, 0.175], pole: [0.6, 0.2, -0.4], palm: 'down', yaw: -55, pitch: -4 },
-      restR: { target: [-0.12, 0.8, 0.175], pole: [-0.6, 0.2, -0.4], palm: 'down', yaw: 55, pitch: -4 },
+      restL: { target: [0.16, 0.68, 0.10], pole: [0.6, 0.2, -0.4], palm: 'down', yaw: -12, pitch: 10 },
+      restR: { target: [-0.17, 0.8, 0.175], pole: [-0.6, 0.2, -0.4], palm: 'down', yaw: 12, pitch: -4 },
       // Poised: shoulders back and down, long neck, a slight head tilt, hands soft.
       shoulders: 5,
       headRoll: -3,
@@ -236,7 +236,7 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       hair: '#0d0c0c',
       hairStyle: 'slickBack',
       outfit: 'suit',
-      cloth: '#1e2027',
+      cloth: '#333238',
       cloth2: '#ece9e2',
       accent: '#6a1a22',
       shoes: '#0c0a0a',
@@ -254,8 +254,8 @@ export const CHARACTERS: readonly CharacterDefinition[] = [
       footZ: 0.41,
       height: 1.01,
       hipHalf: 0.095,
-      restL: { target: [0.12, 0.8, 0.175], pole: [0.6, 0.3, -0.4], palm: 'down', yaw: -55, pitch: -4 },
-      restR: { target: [-0.12, 0.8, 0.175], pole: [-0.6, 0.3, -0.4], palm: 'down', yaw: 55, pitch: -4 },
+      restL: { target: [0.18, 0.70, 0.1], pole: [0.6, 0.3, -0.4], palm: 'down', yaw: -10, pitch: 10 },
+      restR: { target: [-0.20, 0.8, 0.175], pole: [-0.6, 0.3, -0.4], palm: 'down', yaw: 15, pitch: -4 },
       // The boss: square, open shoulders, chest turned a touch to his right, head still.
       shoulders: 3,
       torsoYaw: -4,
@@ -291,6 +291,18 @@ export const VISUAL_SEAT_OFFSET_X: readonly number[] = [-0.08, 0, 0, 0];
  * A character placed at a visual seat (0 = local player). The table is four-fold
  * symmetric, so contact baking only depends on the chair offset, which is per visual seat.
  */
+const mirrorX = ([x, y, z]: V3): V3 => [-x, y, z];
+/** The player's own right hand rests in the lap: on the table it hid part of their hand from the camera. */
+function handsInLap(p: Posture): Posture {
+  const { target, pole, yaw } = p.restL;
+  return { ...p, restR: { ...p.restL, target: mirrorX(target), pole: mirrorX(pole), yaw: -(yaw ?? 0) }, restHandR: p.restHandL };
+}
+
+/** A production override of the table pose must not undo handsInLap. */
+function withoutRestR({ restR: _, ...rest }: Partial<Posture>): Partial<Posture> {
+  return rest;
+}
+
 const placed = new WeakMap<CharacterDefinition, Map<Seat, CharacterDefinition>>();
 
 /**
@@ -302,6 +314,11 @@ export function placeCharacter(def: CharacterDefinition, visualSeat: Seat): Char
   let bySeat = placed.get(def);
   if (!bySeat) placed.set(def, (bySeat = new Map()));
   let out = bySeat.get(visualSeat);
-  if (!out) bySeat.set(visualSeat, (out = { ...def, seat: visualSeat, seatOffsetX: VISUAL_SEAT_OFFSET_X[visualSeat] ?? 0 }));
+  if (!out) bySeat.set(visualSeat, (out = {
+    ...def,
+    ...(visualSeat === 0 ? { posture: handsInLap(def.posture), ...(def.glbPosture ? { glbPosture: withoutRestR(def.glbPosture) } : {}) } : {}),
+    seat: visualSeat,
+    seatOffsetX: VISUAL_SEAT_OFFSET_X[visualSeat] ?? 0,
+  }));
   return out;
 }

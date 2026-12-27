@@ -5,6 +5,7 @@
  */
 import { bonusNumber, isFlower, isSeason, type Kind as TileKind } from '@jade/rules-hkos';
 import { faceInfo, numeralGlyph } from './tileFaces';
+import { TILE_SKINS, type TileSkin } from './tileSkins';
 
 export const ATLAS_COLS = 12;
 export const ATLAS_ROWS = 4;
@@ -30,8 +31,8 @@ export function cellOrigin(cell: number): { x: number; y: number } {
   return { x: (cell % ATLAS_COLS) * CELL_W, y: Math.floor(cell / ATLAS_COLS) * CELL_H };
 }
 
-export function drawFaceBackground(ctx: Ctx, x: number, y: number, w: number, h: number): void {
-  ctx.fillStyle = IVORY;
+export function drawFaceBackground(ctx: Ctx, x: number, y: number, w: number, h: number, face: string = IVORY): void {
+  ctx.fillStyle = face;
   ctx.fillRect(x, y, w, h);
   // Subtle painted aging: warm vignette toward edges.
   const g = ctx.createRadialGradient(x + w / 2, y + h / 2, w * 0.2, x + w / 2, y + h / 2, w * 0.85);
@@ -42,9 +43,9 @@ export function drawFaceBackground(ctx: Ctx, x: number, y: number, w: number, h:
 }
 
 /** Draws a complete tile face (background + symbol) into the given rect. */
-export function drawTileFace(ctx: Ctx, kind: TileKind, x: number, y: number, w: number, h: number): void {
+export function drawTileFace(ctx: Ctx, kind: TileKind, x: number, y: number, w: number, h: number, skin: TileSkin = TILE_SKINS.jade): void {
   ctx.save();
-  drawFaceBackground(ctx, x, y, w, h);
+  drawFaceBackground(ctx, x, y, w, h, skin.face);
   ctx.translate(x, y);
   // Normalise to a 192×256 design space.
   ctx.scale(w / CELL_W, h / CELL_H);
@@ -357,7 +358,7 @@ function drawBamboo(ctx: Ctx, rank: number): void {
 }
 
 /** Builds the full atlas canvas (42 faces + ivory + jade swatches). Browser only. */
-export function createAtlasCanvas(): HTMLCanvasElement {
+export function createAtlasCanvas(skin: TileSkin = TILE_SKINS.jade): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = ATLAS_COLS * CELL_W;
   canvas.height = ATLAS_ROWS * CELL_H;
@@ -365,13 +366,13 @@ export function createAtlasCanvas(): HTMLCanvasElement {
   if (!ctx) throw new Error('2D canvas unavailable');
   for (let kind = 0; kind < 42; kind++) {
     const { x, y } = cellOrigin(kind);
-    drawTileFace(ctx, kind, x, y, CELL_W, CELL_H);
+    drawTileFace(ctx, kind, x, y, CELL_W, CELL_H, skin);
   }
   const iv = cellOrigin(IVORY_CELL);
-  ctx.fillStyle = IVORY;
+  ctx.fillStyle = skin.face;
   ctx.fillRect(iv.x, iv.y, CELL_W, CELL_H);
   const jd = cellOrigin(JADE_CELL);
-  ctx.fillStyle = JADE;
+  ctx.fillStyle = skin.back;
   ctx.fillRect(jd.x, jd.y, CELL_W, CELL_H);
   return canvas;
 }

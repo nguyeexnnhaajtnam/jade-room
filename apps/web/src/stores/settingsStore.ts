@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { isTileSkinId, type TileSkinId } from '../mahjong/tileSkins';
 
 export type QualityLevel = 'low' | 'medium' | 'high';
 export type CameraMode = 'shoulder' | 'firstPerson' | 'tactical';
@@ -30,6 +31,8 @@ function defaultQuality(): QualityLevel {
 }
 
 export interface SettingsStore {
+  tileSkin: TileSkinId;
+  setTileSkin(skin: TileSkinId): void;
   quality: QualityLevel;
   muted: boolean;
   volume: number;
@@ -45,7 +48,24 @@ export interface SettingsStore {
   togglePerf(): void;
 }
 
+const TILE_SKIN_KEY = 'jade.tileSkin';
+
+function savedTileSkin(): TileSkinId {
+  try {
+    const saved = localStorage.getItem(TILE_SKIN_KEY);
+    if (isTileSkinId(saved)) return saved;
+  } catch {
+    // The skin still works in this tab when storage is unavailable.
+  }
+  return 'jade';
+}
+
 export const useSettingsStore = create<SettingsStore>((set) => ({
+  tileSkin: savedTileSkin(),
+  setTileSkin: (tileSkin) => {
+    set({ tileSkin });
+    try { localStorage.setItem(TILE_SKIN_KEY, tileSkin); } catch { /* storage unavailable */ }
+  },
   quality: defaultQuality(),
   muted: false,
   volume: 0.7,

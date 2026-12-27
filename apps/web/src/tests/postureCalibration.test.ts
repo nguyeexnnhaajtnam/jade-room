@@ -16,12 +16,13 @@ import { buildClipLibrary } from '../animation/clipLibrary';
 import { characterById, postureFor } from '../characters/definitions';
 import { rigFromScene } from '../characters/gltfRig';
 import { tableContactEnv } from '../characters/tableContacts';
-import { CAST, castPath, loadPlainGltf, seatedVertices, SEAT_TOP } from './glbSubject';
+import { QUATERNIUS_CAST } from '../characters/quaterniusCast';
+import { CAST, QUATERNIUS_FILES, castPath, loadPlainGltf, seatedVertices, SEAT_TOP } from './glbSubject';
 
 describe.runIf(process.env.JADE_CALIBRATE)('posture calibration', () => {
-  for (const { id, file } of CAST) {
+  for (const { id, file } of [...CAST, ...QUATERNIUS_FILES]) {
     it(file, async () => {
-      const def = characterById(id)!;
+      const def = file.startsWith('quaternius_') ? QUATERNIUS_CAST.find((c) => c.id === id)! : characterById(id)!;
       const gltf = await loadPlainGltf(castPath(file));
       const rest = rigFromScene(gltf.scene).rig!;
       gltf.scene.updateMatrixWorld(true);

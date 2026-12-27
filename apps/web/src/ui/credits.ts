@@ -93,6 +93,11 @@ export const ATTRIBUTED_ASSETS: readonly AttributedAsset[] = [
 /** CC0 assets: no attribution required, credited anyway. */
 export const CC0_ASSETS: readonly { readonly what: string; readonly author: string; readonly source: string }[] = [
   {
+    what: 'Universal Base Characters (Standard): bodies of the optional Quaternius cast',
+    author: 'Quaternius',
+    source: 'https://quaternius.com/packs/universalbasecharacters.html',
+  },
+  {
     what: 'Base body, shape targets, game rig, skins, eyes, eyebrows, eyelashes, short01/short02/short04 hair and the elegant suit',
     author: 'MakeHuman team / Data Collection AB (MakeHuman system assets, via MPFB 2)',
     source: 'http://www.makehumancommunity.org',

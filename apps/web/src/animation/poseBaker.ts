@@ -172,7 +172,8 @@ function resolveArmContacts(rig: RigBones, side: Side, goal: LimbGoal, env: Cont
   const hint = contactHints.get(side) ?? ZERO;
   const overlap = (g: LimbGoal) => {
     solveLimb(rig, 'arm', side, g);
-    return penetration(armProbes(arm, rig.root, env.margin), env);
+    // Every score term is non-negative, so an overlap above the best score already loses.
+    return penetration(armProbes(arm, rig.root, env.margin), env, bestScore);
   };
   const hinted = (s: number): LimbGoal => ({ ...goal, target: add(goal.target, hint.target, s), pole: add(goal.pole, hint.pole, s), pitch: (goal.pitch ?? 0) + hint.pitch * s });
   const hintTarget = add(goal.target, hint.target);

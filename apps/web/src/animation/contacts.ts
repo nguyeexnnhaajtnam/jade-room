@@ -211,7 +211,25 @@ export function boneArmProbes(bones: Readonly<Record<string, THREE.Object3D>>, s
 
 /** Current probe spheres for an arm, in the coordinate space of `space` (usually the character root). */
 export function armProbes(set: ArmProbeSet, space: THREE.Object3D, margin = 0): ProbeSphere[] {
-  return set.spheres.map((s) => ({ center: space.worldToLocal(s.bone.localToWorld(s.local.clone())), radius: s.radius + margin }));
+  // Object3D.localToWorld refreshes the whole parent chain on every call, which dominated
+  // baking time. Refresh each bone once and share the matrices between its spheres.
+  space.updateWorldMatrix(true, false);
+  _inverse.copy(space.matrixWorld).invert();
+  const fresh = new Set<THREE.Object3D>();
+  return set.spheres.map((s) => {
+    refreshWorld(s.bone, space, fresh);
+    return { center: s.local.clone().applyMatrix4(s.bone.matrixWorld).applyMatrix4(_inverse), radius: s.radius + margin };
+  });
+}
+
+const _inverse = new THREE.Matrix4();
+
+/** Updates world matrices from `space` (already current) down to `o`, skipping those in `fresh`. */
+function refreshWorld(o: THREE.Object3D, space: THREE.Object3D, fresh: Set<THREE.Object3D>): void {
+  if (o === space || fresh.has(o)) return;
+  if (o.parent) refreshWorld(o.parent, space, fresh);
+  o.updateWorldMatrix(false, false);
+  fresh.add(o);
 }
 
 const _a = new THREE.Vector3();
@@ -223,6 +241,9 @@ const _b = new THREE.Vector3();
  * sphere centre is below the box's mid-height (e.g. hands resting in the lap).
  */
 export function liftOutOf(s: ProbeSphere, box: THREE.Box3): number {
+  // Clear along a single axis: the common case, decided without the full distance.
+  const { center: c, radius: r } = s;
+  if (c.y - box.max.y >= r || box.min.y - c.y >= r || c.z - box.max.z >= r || box.min.z - c.z >= r || c.x - box.max.x >= r || box.min.x - c.x >= r) return 0;
   box.clampPoint(s.center, _b);
   if (_b.distanceToSquared(s.center) >= s.radius * s.radius) return 0;
   const dx = Math.max(box.min.x - s.center.x, 0, s.center.x - box.max.x);
@@ -233,13 +254,17 @@ export function liftOutOf(s: ProbeSphere, box: THREE.Box3): number {
   return Math.max(0, box.max.y + rise - s.center.y);
 }
 
-/** Total overlap of a probe set (sum over probes of the deepest correction each needs). */
-export function penetration(probes: readonly ProbeSphere[], env: ContactEnv): number {
+/**
+ * Total overlap of a probe set (sum over probes of the deepest correction each needs).
+ * Stops early once the sum reaches `limit`: the caller only needs to know it is no better.
+ */
+export function penetration(probes: readonly ProbeSphere[], env: ContactEnv, limit = Infinity): number {
   let sum = 0;
   for (const s of probes) {
     let worst = 0;
     for (const box of env.boxes) worst = Math.max(worst, Math.abs(liftOutOf(s, box)));
     sum += worst;
+    if (sum >= limit) return sum;
   }
   return sum;
 }

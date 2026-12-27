@@ -23,8 +23,13 @@ export function Hud() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
       if (e.key === ' ' || e.key === 'Enter') {
+        const target = e.target;
+        if (e.defaultPrevented || e.repeat || (target instanceof HTMLElement && (
+          target.isContentEditable || target.closest('button, input, select, textarea, a, summary, [role="button"], [role="dialog"]')
+        ))) return;
+        const { rulesOpen, creditsOpen } = useUiStore.getState();
+        if (rulesOpen || creditsOpen) return;
         if (discardSelected()) e.preventDefault();
       } else if (e.key === 'Escape') {
         useInteractionStore.getState().clearSelection();
@@ -40,14 +45,14 @@ export function Hud() {
   }, []);
 
   return (
-    <div className="hud">
+    <div className={`hud${inMatch ? ' in-match' : ''}`}>
       {filmGrain && <div className="grain" aria-hidden />}
       <div className="vignette" aria-hidden />
       <TopBar />
       {!room && <Menu />}
       {room && room.status === 'lobby' && <Lobby />}
       {room && inMatch && <GameHud />}
-      {room && inMatch && <div className="hint">Click a tile to select · click again or Discard · drag to look · scroll to zoom · T tactical · R reset</div>}
+      {room && inMatch && <div className="hint">Bấm quân để chọn · bấm lại để đánh · kéo để nhìn · cuộn để zoom · V góc thứ nhất · T toàn bàn</div>}
       <ConnectionOverlay />
       <RulesReference />
       <CreditsScreen />

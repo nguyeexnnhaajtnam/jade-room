@@ -28,6 +28,7 @@ try {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto(`http://127.0.0.1:${PORT}/?quality=low`);
+  await page.getByTestId('open-settings').click();
   await page.getByTestId('open-credits').waitFor();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(out, 'menu_with_credits_button.png') });
@@ -60,13 +61,14 @@ try {
   await page.waitForTimeout(200);
   await page.screenshot({ path: path.join(out, 'credits_bottom.png') });
 
-  // Escape closes and returns focus to the Credits button.
+  // The menu closes when opening Credits, so Escape returns focus to Settings.
   await page.keyboard.press('Escape');
   results.closedByEscape = (await page.getByTestId('credits').count()) === 0;
   results.focusReturnedTo = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
 
   // Narrow viewport (mobile-sized) to check it stays usable.
   await page.setViewportSize({ width: 390, height: 780 });
+  await page.getByTestId('open-settings').click();
   await page.getByTestId('open-credits').click();
   await page.getByTestId('credits').waitFor();
   await page.waitForTimeout(300);

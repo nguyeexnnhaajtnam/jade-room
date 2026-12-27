@@ -167,19 +167,23 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
   // Hand states through a tile action: reach (open, thumb drawn back) -> pinch (thumb pad meets
   // the index and middle fingertips on the tile) -> hold (carrying) -> place -> release -> rest.
   const reachWall = P(lean(12), look(14, -6), armR([-0.1, 0.83, 0.4], 'down', 5, 8), hand('R', 'reach'));
+  // A right hand resting in the lap first rises clear of the table edge, and returns the same way.
+  const viaEdge = (t: number): Keyframe[] => (p.restR.target[1] < 0.76 ? [{ t, pose: P(lean(5), armR([-0.24, 0.9, 0.17], 'down', 5, 8)) }] : []);
   const grabWall = P(lean(12), look(14, -6), armR([-0.1, 0.81, 0.41], 'down', 5, 16), hand('R', 'pinch'));
-  const carry = P(lean(9), look(16, -8), armR([-0.17, 0.84, 0.33], 'down', 2, 26), hand('R', 'hold'));
+  const carry = P(lean(9), look(16, -8), armR([-0.17, 0.87, 0.33], 'down', 2, 20), hand('R', 'hold'));
   const placeHand = P(lean(6), look(18, -10), armR([-0.24, 0.82, 0.27], 'down', 0, 25), hand('R', 'place'));
   const letGo = P(lean(5), look(16, -8), armR([-0.24, 0.84, 0.25], 'down', 0, 12), hand('R', 'release'));
   clips.set(
     'draw',
     buildClip(rig, 'draw', [
       { t: 0, pose: P() },
+      ...viaEdge(0.22),
       { t: 0.45, pose: reachWall },
       { t: 0.65, pose: grabWall },
       { t: 0.85, pose: carry },
       { t: 1.0, pose: placeHand },
       { t: 1.15, pose: letGo },
+      ...viaEdge(1.3),
       { t: 1.5, pose: P() },
     ]),
   );
@@ -199,6 +203,7 @@ function buildClipLibraryLocal(rig: RigBones, p: Posture, env?: ContactEnv): Map
       { t: 0.5, pose: overWall },
       { t: 0.7, pose: toss },
       { t: 0.85, pose: released },
+      ...viaEdge(1.08),
       { t: 1.3, pose: P() },
     ]),
   );

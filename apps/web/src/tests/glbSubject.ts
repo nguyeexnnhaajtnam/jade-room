@@ -45,6 +45,9 @@ export const CAST = [
   { id: 'boss', file: 'mr_cheung.glb' },
 ] as const;
 
+/** The opt-in Quaternius versions (characters/quaterniusCast.ts). */
+export const QUATERNIUS_FILES = CAST.map((c) => ({ id: c.id, file: `quaternius_${c.file}` }));
+
 export const castPath = (file: string) => fileURLToPath(new URL(`../../public/assets/characters/${file}`, import.meta.url));
 
 /** Chair seat top in character space (environment/Room.tsx: 0.46 m). */

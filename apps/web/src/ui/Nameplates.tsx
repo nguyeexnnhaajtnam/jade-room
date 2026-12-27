@@ -29,7 +29,7 @@ export function Nameplates() {
                   {e.character && <span className="zh">{e.character.chineseName}</span>} {e.name}
                   {tableActive && dealer === e.visual && <span className="dealer"> 莊</span>}
                 </span>
-                {status && <span className="status">{status === 'away' ? 'Away' : 'Reconnecting…'}</span>}
+                {status && <span className="status">{status === 'away' ? 'Vắng mặt' : 'Đang kết nối lại…'}</span>}
                 {tableActive && <span className="tiles">{sizes[e.visual]}</span>}
               </div>
             </Html>

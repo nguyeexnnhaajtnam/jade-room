@@ -7,6 +7,8 @@ export interface InteractionState {
 }
 
 export interface InteractionStore extends InteractionState {
+  chowPreviewIds: readonly number[];
+  previewChow(ids: readonly number[]): void;
   hover(tileId: number | null): void;
   /** Click on a tile: selects it, or returns 'discard' if it was already selected. */
   click(tileId: number): 'selected' | 'discard';
@@ -31,6 +33,10 @@ export function applySync(state: InteractionState, ids: readonly number[]): Inte
 export const useInteractionStore = create<InteractionStore>((set, get) => ({
   hoveredTileId: null,
   selectedTileId: null,
+  chowPreviewIds: [],
+  previewChow(ids) {
+    set({ chowPreviewIds: ids });
+  },
   hover(tileId) {
     if (get().hoveredTileId !== tileId) set({ hoveredTileId: tileId });
   },

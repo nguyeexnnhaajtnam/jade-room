@@ -78,11 +78,11 @@ export function TurnMarker() {
   return (
     <group position={[0, TABLE_TOP_Y + 0.004, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} material={res.disc} receiveShadow>
-        <circleGeometry args={[0.058, 40]} />
+        <circleGeometry args={[0.047, 40]} />
       </mesh>
       <group ref={arc}>
         <mesh rotation={[-Math.PI / 2, 0, -Math.PI / 2 - 0.5]} position={[0, 0.001, 0]} material={res.glow}>
-          <ringGeometry ref={ring} args={[0.06, 0.068, ARC_SEGMENTS, 1, 0, 1.0]} />
+          <ringGeometry ref={ring} args={[0.049, 0.056, ARC_SEGMENTS, 1, 0, 1.0]} />
         </mesh>
       </group>
     </group>

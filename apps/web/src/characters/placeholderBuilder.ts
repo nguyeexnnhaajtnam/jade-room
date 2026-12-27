@@ -345,25 +345,24 @@ function buildTorso(ctx: Ctx): void {
     };
   };
 
-  const upperColor = app.outfit === 'singlet' ? app.cloth : app.cloth;
   if (app.outfit === 'cheongsam') {
     addLoft(ctx, table.map((r) => ring(r)), 18, app.cloth);
+    const skirt = [
+      { c: [0, 0.49 * h, -0.005], rx: 0.145, rz: 0.084, w: blend('UpperLeg_L', 'UpperLeg_R', 0.5) },
+      { c: [0, 0.64 * h, -0.01], rx: 0.157, rz: 0.095, w: blend('UpperLeg_L', 'UpperLeg_R', 0.5) },
+      { c: [0, 0.85 * h, -0.012], rx: 0.172, rz: 0.112, w: one('Hips') },
+      { c: [0, 0.93 * h, -0.012], rx: 0.174, rz: 0.109, w: one('Hips') },
+    ] satisfies Ring[];
+    addLoft(ctx, skirt, 18, app.cloth, 'y', [false, false]);
   } else {
     const trousers = app.outfit === 'suit' ? app.cloth : app.cloth2;
     const lower = table.filter((r) => r[0] <= 1.0);
     addLoft(ctx, lower.map((r) => ring(r, 1.02)), 16, trousers, 'y', [true, false]);
     // Belt
     addLoft(ctx, [ring([0.955, 0.162, 0.104, -0.006], 1.06), ring([0.985, 0.158, 0.102, -0.002], 1.06)], 16, app.accent, 'y', [false, false]);
-    const top = app.outfit === 'singlet' ? table.filter((r) => r[0] >= 0.97 && r[0] <= 1.42) : table.filter((r) => r[0] >= 0.97);
-    const inflate = app.outfit === 'suit' ? 1.07 : app.outfit === 'retroShirt' ? 1.04 : 1.0;
-    addLoft(ctx, top.map((r) => ring(r, inflate)), 18, upperColor, 'y', [false, true]);
-    if (app.outfit === 'singlet') {
-      // Bare shoulders and neck base.
-      addLoft(ctx, table.filter((r) => r[0] >= 1.36).map((r) => ring(r, 0.97)), 16, app.skin, 'y', [false, true]);
-      for (const sx of [1, -1]) {
-        ctx.acc.add(box([sx * 0.085 * sR, 1.405 * h, -0.005], [0.03, 0.02, 0.19], [0, 0, sx * -0.35]), app.cloth, one('Spine2'));
-      }
-    }
+    const top = table.filter((r) => r[0] >= 0.97);
+    const inflate = app.outfit === 'suit' || app.outfit === 'cardigan' ? 1.07 : 1.04;
+    addLoft(ctx, top.map((r) => ring(r, inflate)), 18, app.cloth, 'y', [false, true]);
   }
 }
 
@@ -383,8 +382,18 @@ function buildOutfitDetails(ctx: Ctx): void {
       acc.add(box([0.075 * sR, 1.3 * h, 0.118], [0.05, 0.055, 0.006], [-0.1, 0.15, 0]), '#e2dccd', one('Spine2'));
       break;
     }
-    case 'singlet':
+    case 'cardigan': {
+      acc.add(box([0, 1.365 * h, 0.107], [0.103, 0.13 * h, 0.033], [0.26, 0, 0]), '#e8dbc0', one('Spine2'));
+      for (const sx of [-1, 1]) {
+        acc.add(box([sx * 0.044, 1.36 * h, 0.122], [0.025, 0.195 * h, 0.014], [0.22, 0, sx * -0.32]), '#99754f', one('Spine2'));
+        acc.add(box([sx * 0.103, 1.11 * h, 0.15], [0.068, 0.054, 0.01], [0, sx * 0.4, 0]), '#a6845d', one('Spine1'));
+      }
+      for (let i = 0; i < 3; i++) {
+        const y = 1.22 - i * 0.06;
+        acc.add(ellipsoid([0, y * h, 0.138 + i * 0.017], [0.009, 0.009, 0.005], { ws: 6, hs: 4 }), '#674638', spineWeights(y));
+      }
       break;
+    }
     case 'cheongsam': {
       // Mandarin collar with gold piping
       addLoft(
@@ -432,6 +441,10 @@ function buildOutfitDetails(ctx: Ctx): void {
       );
       acc.add(box([0, 1.36 * h, 0.112], [0.07, 0.15, 0.008], [-0.12, 0, 0]), app.cloth2, one('Spine2'));
       acc.add(box([0, 1.33 * h, 0.122], [0.03, 0.2, 0.008], [-0.1, 0, 0]), app.accent, (p) => spineWeights(p.y / h));
+      for (let i = 0; i < 3; i++) {
+        const y = 1.38 - i * 0.05;
+        acc.add(box([0, y * h, 0.129 + i * 0.005], [0.025, 0.004, 0.002], [-0.1, 0, 0.33]), '#af8f72', spineWeights(y));
+      }
       acc.add(box([0, 1.43 * h, 0.1], [0.032, 0.022, 0.018]), app.accent, one('Spine2'));
       for (const sx of [1, -1]) {
         acc.add(box([sx * 0.05, 1.33 * h, 0.125], [0.05, 0.19, 0.008], [-0.12, 0, sx * 0.3]), '#15161b', one('Spine2'));
@@ -601,17 +614,21 @@ function buildArm(ctx: Ctx, side: Side): void {
   const LA = sided('LowerArm', side);
   const HA = sided('Hand', side);
   const weights = (t: number): W => {
+    if (t < 0.17) return blend('Spine2', UA, 0.65 + 0.35 * t / 0.17);
     if (t < 0.42) return one(UA);
     if (t < 0.58) return blend(UA, LA, (t - 0.42) / 0.16);
-    if (t < 0.93) return one(LA);
-    return blend(LA, HA, (t - 0.93) / 0.07 * 0.5);
+    if (t < 0.9) return one(LA);
+    return blend(LA, HA, (t - 0.9) / 0.1);
+  };
+  const armStrip = (start: number, end: number, inflate: number, color: string, segments: number) => {
+    addLoft(ctx, limbRings(pts, prof, weights, start, end, inflate), segments, color, 'y', [false, false]);
   };
 
   // Shoulder cap (deltoid)
-  const deltoidColor = app.outfit === 'singlet' ? app.skin : app.cloth;
+  const deltoidColor = app.cloth;
   const dScale = app.outfit === 'suit' ? 1.15 : app.outfit === 'retroShirt' ? 1.05 : 1;
   acc.add(
-    ellipsoid([up[0] - sx * 0.008, up[1] + 0.008, up[2]], [0.06 * dScale * fem, 0.062 * dScale, 0.064 * dScale * fem], { ws: 12, hs: 8 }),
+    ellipsoid([up[0] - sx * 0.022, up[1] + 0.008, up[2]], [0.072 * dScale * fem, 0.062 * dScale, 0.064 * dScale * fem], { ws: 12, hs: 8 }),
     deltoidColor,
     [
       [UA, 0.65],
@@ -635,19 +652,20 @@ function buildArm(ctx: Ctx, side: Side): void {
       sleeveEnd = 0.93;
       sleeveInflate = 1.22;
       break;
-    case 'singlet':
-      sleeveEnd = 0;
+    case 'cardigan':
+      sleeveEnd = 0.87;
+      sleeveInflate = 1.2;
       break;
   }
   if (sleeveEnd > 0) {
-    addLoft(ctx, limbRings(pts, prof, weights, 0, sleeveEnd, sleeveInflate), 14, sleeveColor, 'y', [false, false]);
+    armStrip(0, sleeveEnd, sleeveInflate, sleeveColor, 14);
   }
   if (app.outfit === 'suit') {
-    addLoft(ctx, limbRings(pts, prof, weights, 0.9, 0.965, 1.12), 12, app.cloth2, 'y', [false, false]);
-    if (side === 'L') addLoft(ctx, limbRings(pts, prof, weights, 0.955, 0.985, 1.25), 10, '#b8963e', 'y', [false, false]);
+    armStrip(0.9, 0.965, 1.12, app.cloth2, 12);
+    if (side === 'L') armStrip(0.955, 0.985, 1.25, '#b8963e', 10);
   }
   const skinFrom = Math.max(0, sleeveEnd - 0.04);
-  addLoft(ctx, limbRings(pts, prof, weights, skinFrom, 1, 1), 12, app.skin, 'y', [skinFrom === 0, false]);
+  armStrip(skinFrom, 1, 1, app.skin, 12);
   buildHand(ctx, side);
   void h;
 }
@@ -658,7 +676,7 @@ function buildHand(ctx: Ctx, side: Side): void {
   const hand = bind[sided('Hand', side)];
   const fem = app.feminine ? 0.9 : 1;
   const HA = sided('Hand', side);
-  acc.add(ellipsoid([hand[0] + sx * 0.002, hand[1] - 0.045, hand[2] - 0.004], [0.015 * fem, 0.047 * fem, 0.036 * fem], { ws: 10, hs: 8 }), app.skin, one(HA));
+  acc.add(ellipsoid([hand[0] + sx * 0.002, hand[1] - 0.039, hand[2] - 0.004], [0.015 * fem, 0.053 * fem, 0.036 * fem], { ws: 10, hs: 8 }), app.skin, one(HA));
 
   const finger = (b1: BoneName, b2: BoneName, base: V3, len1: number, len2: number, r: number, dir: V3 = [0, -1, 0]) => {
     const joint: V3 = [base[0] + dir[0] * len1, base[1] + dir[1] * len1, base[2] + dir[2] * len1];
@@ -722,11 +740,10 @@ function buildLeg(ctx: Ctx, side: Side): void {
     return blend(LL, FT, ((t - 0.96) / 0.04) * 0.5);
   };
   if (app.outfit === 'cheongsam') {
-    addLoft(ctx, limbRings(pts, prof, weights, 0, 0.52, 1.16), 14, app.cloth, 'y', [false, true]);
-    addLoft(ctx, limbRings(pts, prof, weights, 0.46, 1, 0.98), 12, app.skin, 'y', [false, false]);
+    addLoft(ctx, limbRings(pts, prof, weights, 0.1, 1, 0.98), 12, app.skin, 'y', [false, false]);
   } else {
     const trousers = app.outfit === 'suit' ? app.cloth : app.cloth2;
-    addLoft(ctx, limbRings(pts, prof, weights, 0, 1, app.outfit === 'singlet' ? 1.18 : 1.13), 14, trousers, 'y', [false, true]);
+    addLoft(ctx, limbRings(pts, prof, weights, 0, 1, app.outfit === 'cardigan' ? 1.18 : 1.13), 14, trousers, 'y', [false, true]);
   }
 
   // Shoe, lofted heel→toe along Z.
@@ -810,17 +827,32 @@ export function buildPlaceholderCharacter(def: CharacterDefinition): Placeholder
     bindQuaternion[name] = bones[name].quaternion.clone();
   }
 
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, name: `${def.id}-placeholder` });
-  // Cheap stylised fill (stands in for warm bounce light off the table/felt):
-  // keeps faces readable under the single overhead lamp without extra lights.
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    flatShading: true,
+    roughness: 1,
+    metalness: 0,
+    name: `${def.id}-folded-paper`,
+  });
+  // A matte base and discrete lighting bands make each fold read like coloured paper.
+  // Reuse the vertex colours and existing geometry for the cutout look.
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <lights_fragment_end>',
       `#include <lights_fragment_end>
-reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.36, 0.3, 0.24);`,
+vec3 paperLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;
+float strength = dot(paperLight, vec3(0.2126, 0.7152, 0.0722))
+  / max(0.01, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)));
+float shade = 0.42 + 0.22 * smoothstep(0.15, 0.23, strength)
+  + 0.24 * smoothstep(0.34, 0.44, strength)
+  + 0.21 * smoothstep(0.62, 0.74, strength);
+reflectedLight.directDiffuse = vec3(0.0);
+reflectedLight.indirectDiffuse = diffuseColor.rgb * shade;
+reflectedLight.directSpecular = vec3(0.0);
+reflectedLight.indirectSpecular = vec3(0.0);`,
     );
   };
-  material.customProgramCacheKey = () => 'jade-character-fill-v1';
+  material.customProgramCacheKey = () => 'jade-folded-paper-v1';
   const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.name = `${def.id}-mesh`;
   mesh.castShadow = true;

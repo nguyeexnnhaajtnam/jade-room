@@ -164,13 +164,19 @@ export function CameraRig() {
     target.current.x = damp(target.current.x, l.target[0], 4, dt);
     target.current.y = damp(target.current.y, l.target[1], 4, dt);
     target.current.z = damp(target.current.z, l.target[2], 4, dt);
-    fov.current = damp(fov.current, l.fov + portraitBoost, 4, dt);
+    const targetFov = activeMode === 'firstPerson'
+      ? Math.min(l.fov + portraitBoost, THREE.MathUtils.radToDeg(2 * Math.atan(1 / Math.max(aspect, 0.01)))) * c.distance
+      : l.fov + portraitBoost;
+    fov.current = damp(fov.current, targetFov, 4, dt);
     const t: V3 = [target.current.x, target.current.y, target.current.z];
-    const p = orbitPosition(t, c);
     if (activeMode === 'firstPerson') {
+      // Tilt toward the near row as the lens narrows so the tiles stay in view.
+      const pitch = Math.min(l.pitch[1], c.pitch + (1 - c.distance) * 0.65);
+      const p = orbitPosition(t, { yaw: c.yaw, pitch, distance: 1 });
       camera.position.set(...t);
       camera.lookAt(2 * t[0] - p[0], 2 * t[1] - p[1], 2 * t[2] - p[2]);
     } else {
+      const p = orbitPosition(t, c);
       camera.position.set(...p);
       camera.lookAt(target.current);
     }

@@ -46,6 +46,19 @@ describe('static file server', () => {
     expect((await raw('/?room=ABCDEF')).body).toContain('<title>jade</title>');
   });
 
+  it('gzips text assets only for clients that accept it', async () => {
+    const get = (encoding: string) => fetch(`${base}/assets/app.js`, { headers: { 'accept-encoding': encoding } });
+    const zipped = await get('br, gzip');
+    expect(zipped.headers.get('content-encoding')).toBe('gzip');
+    expect(zipped.headers.get('vary')).toBe('accept-encoding');
+    expect(await zipped.text()).toBe('console.log(1)');
+    for (const encoding of ['identity', 'gzip;q=0']) {
+      const plain = await get(encoding);
+      expect(plain.headers.get('content-encoding'), encoding).toBeNull();
+      expect(await plain.text(), encoding).toBe('console.log(1)');
+    }
+  });
+
   it('never serves files outside the web root', async () => {
     for (const p of ['/../secret.txt', '/%2e%2e/secret.txt', '/..%5csecret.txt', '/assets/../../secret.txt']) {
       expect((await raw(p)).body, p).not.toContain('secret');

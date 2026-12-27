@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { CameraRig } from '../camera/CameraRig';
 import { CharacterSlot } from '../characters/CharacterSlot';
+import { QUATERNIUS_ON, withQuaternius } from '../characters/quaterniusCast';
 import { Lighting } from '../environment/Lighting';
 import { Room } from '../environment/Room';
 import { StudioFloor, StudioLighting, studioFocus } from '../environment/StudioLighting';
@@ -63,6 +64,20 @@ function FrameLimiter({ fps }: { fps: number }) {
   return null;
 }
 
+/**
+ * Reveals characters one per frame. Each one bakes its clips on first mount, so mounting
+ * the whole table at once would freeze the page.
+ */
+function useStaggered(active: boolean, total: number): number {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (!active || shown >= total) return;
+    const t = window.setTimeout(() => setShown(shown + 1), 16);
+    return () => window.clearTimeout(t);
+  }, [active, shown, total]);
+  return shown;
+}
+
 export default function GameScene() {
   const quality = useSettingsStore((s) => s.quality);
   const preset = QUALITY_PRESETS[quality];
@@ -70,6 +85,7 @@ export default function GameScene() {
   const lineup = useLineup();
   const inRoom = useNetStore((s) => s.room !== null);
   const showCast = inRoom || SHOW_MENU_CAST;
+  const castShown = useStaggered(showCast || QUATERNIUS_ON, lineup.length);
 
   return (
     <Canvas
@@ -119,14 +135,13 @@ export default function GameScene() {
             <PlayerHand />
           </TileResourcesProvider>
           <TurnMarker />
-          {showCast && lineup.map(
-            (e) =>
-              e.character &&
-              (!INSPECT.solo || e.visual === 0) && (
+          {(showCast || QUATERNIUS_ON) && lineup.map((e) => {
+            if (!e.character || e.visual >= castShown || (INSPECT.solo && e.visual !== 0)) return null;
+            return (
                 // Remount when a character moves to another visual seat (contacts are baked per chair).
-                <CharacterSlot key={`${e.character.id}@${e.visual}`} def={e.character} />
-              ),
-          )}
+                <CharacterSlot key={`${e.character.id}@${e.visual}`} def={withQuaternius(e.character)} detailed={QUATERNIUS_ON || SHOW_MENU_CAST} />
+            );
+          })}
           {showCast && !INSPECT.studio && <Nameplates />}
           <CameraRig />
         </>

@@ -12,14 +12,20 @@ export interface TileFlight {
   /** Quaternion [x, y, z, w] at departure. */
   readonly fromQuat: readonly [number, number, number, number];
   readonly startMs: number;
-  readonly durationMs: number;
+}
+
+/** A tile just drawn, about to be set into the hand. `startMs` may lie in the future. */
+export interface TileDraw {
+  readonly startMs: number;
 }
 
 const flights = new Map<number, TileFlight>();
-const draws = new Map<Seat, { startMs: number; from: Vec3 }>();
+const draws = new Map<Seat, TileDraw>();
 
 export const visualState = {
   draws,
+  /** Most recent discard, marked on the table until the next one (or until it is claimed). */
+  lastDiscardId: null as number | null,
   addFlight(f: TileFlight): void {
     flights.set(f.tileId, f);
   },
@@ -32,13 +38,42 @@ export const visualState = {
   clear(): void {
     flights.clear();
     draws.clear();
+    visualState.lastDiscardId = null;
   },
   /** Last known world transform of each tile in the player's hand (written by the hand renderer). */
   handTransforms: new Map<number, { pos: Vec3; quat: readonly [number, number, number, number] }>(),
 };
 
-/** Ease-out cubic progress for a flight at `nowMs`, clamped to [0, 1]. */
-export function flightProgress(f: TileFlight, nowMs: number): number {
-  const t = Math.min(1, Math.max(0, (nowMs - f.startMs) / f.durationMs));
-  return 1 - Math.pow(1 - t, 3);
+const smooth = (v: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Own discard: one short slide from the hand to its slot. */
+export const OWN_DISCARD_MS = 320;
+/** Other seats: the tile appears as the hand reaches the spot, and is set down there. */
+export const DISCARD_LAND_MS = 420;
+export const DRAW_LAND_MS = 800;
+const DROP_MS = 180;
+const DROP_HEIGHT = 0.02;
+export const DRAW_MS = DRAW_LAND_MS + DROP_MS;
+/** A draw waits this long after a discard, so the two are seen one after the other. */
+export const DRAW_AFTER_DISCARD_MS = 700;
+
+/** Height above the resting place of a tile being set down at `landMs`: null before (not shown), 0 once down. */
+export function dropHeight(elapsedMs: number, landMs: number): number | null {
+  return elapsedMs < landMs ? null : DROP_HEIGHT * (1 - smooth(elapsedMs, landMs, landMs + DROP_MS));
+}
+
+export function ownDiscardProgress(elapsedMs: number): number {
+  return smooth(elapsedMs, 0, OWN_DISCARD_MS);
+}
+
+/** Same for the tile a seat has just drawn; forgets the draw once the tile is down. */
+export function drawnTileHeight(seat: Seat, now: number): number | null {
+  const draw = draws.get(seat);
+  if (!draw) return 0;
+  const h = dropHeight(now - draw.startMs, seat === 0 ? 0 : DRAW_LAND_MS);
+  if (h === 0) draws.delete(seat);
+  return h;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SEATS, type Seat } from '@jade/shared';
-import { TABLE_HALF, bonusSlot, discardSlot, footprint, handSlot, meldSlot, seatToWorld, wallSlot, type TilePlacement } from '../mahjong/layout';
+import { TABLE_HALF, TABLE_TOP_Y, TILE_D, WALL_Z, TILE_H, bonusSlot, discardSlot, footprint, handSlot, meldSlot, seatToWorld, wallSlot, type TilePlacement } from '../mahjong/layout';
 
 function overlaps(a: TilePlacement, b: TilePlacement): boolean {
   const fa = footprint(a);
@@ -56,6 +56,15 @@ describe('table layout', () => {
       const f = footprint(e);
       expect(f.minX < h.maxX && h.minX < f.maxX && f.minZ < h.maxZ && h.minZ < f.maxZ).toBe(false);
     }
+  });
+
+  it("shows the player's own discards over their wall in first person", () => {
+    const [, eyeY, eyeZ] = CAMERA_MODES.firstPerson.target;
+    const wallTop = TABLE_TOP_Y + 2 * TILE_D;
+    const wallEdge = WALL_Z - TILE_H / 2;
+    // Where the sight line over the wall's far top edge reaches the height of a discard's face.
+    const visibleFrom = wallEdge - ((wallTop - (TABLE_TOP_Y + TILE_D)) * (eyeZ - wallEdge)) / (eyeY - wallTop);
+    for (let i = 0; i < 24; i++) expect(footprint(discardSlot(0, i)).maxZ).toBeLessThanOrEqual(visibleFrom);
   });
 
   it('separates the drawn tile from the rest of the hand', () => {

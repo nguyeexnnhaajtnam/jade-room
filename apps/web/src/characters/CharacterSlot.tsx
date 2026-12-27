@@ -1,6 +1,6 @@
 /**
  * Character-loading interface. Seats a character at its chair and chooses the
- * asset source: production GLB when `glbUrl` is set, otherwise the placeholder.
+ * asset source: lightweight procedural mesh by default, or a detailed GLB when requested.
  * A production asset that fails to load (missing file, bad data) falls back to the
  * placeholder instead of taking the whole scene down.
  */
@@ -34,13 +34,13 @@ export class AssetErrorBoundary extends Component<BoundaryProps, { failed: boole
   }
 }
 
-export function CharacterSlot({ def }: { def: CharacterDefinition }) {
+export function CharacterSlot({ def, detailed }: { def: CharacterDefinition; detailed: boolean }) {
   const visible = useSettingsStore((s) => def.seat !== 0 || s.cameraMode !== 'firstPerson');
   const position = seatToWorld(def.seat, [def.seatOffsetX ?? 0, 0, SEAT_Z]) as [number, number, number];
   const placeholder = <PlaceholderCharacterView def={def} />;
   return (
     <group visible={visible} position={position} rotation={[0, seatYaw(def.seat) + Math.PI, 0]}>
-      {def.glbUrl && glbAllowed(def.id) ? (
+      {detailed && def.glbUrl && glbAllowed(def.id) ? (
         <AssetErrorBoundary id={def.id} fallback={placeholder}>
           <Suspense fallback={null}>
             <GltfCharacterView def={def} url={def.glbUrl} />

@@ -12,6 +12,8 @@
  *   ?asset=placeholder                            show placeholder bodies even where a GLB exists
  *   ?glb=youngster,uncle                          only these characters use their GLB (benchmarks
  *                                                 against earlier milestones)
+ *   ?quaternius=0 | ?quaternius                   localhost only: previous characters | the Quaternius cast (default)
+ *                                                 characters (characters/quaterniusCast.ts)
  *   ?clean                                        hide the HUD
  *   ?cam=yaw,pitch,dist[,tx,ty,tz,fov]            gameplay camera override (camera/CameraRig.tsx)
  *   ?studio                                       neutral review lighting (environment/StudioLighting):

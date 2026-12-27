@@ -114,22 +114,6 @@ function useRoomMaterials() {
         roughness: 0.4,
         metalness: 0.8,
       }),
-      enamel: new THREE.MeshStandardMaterial({
-        color: '#1f4d3a',
-        roughness: 0.3,
-        side: THREE.DoubleSide,
-      }),
-      shadeInner: new THREE.MeshStandardMaterial({
-        color: '#f3e6c8',
-        emissive: '#ffcf8a',
-        emissiveIntensity: 0.35,
-        side: THREE.BackSide,
-      }),
-      bulb: new THREE.MeshStandardMaterial({
-        color: '#ffe4b3',
-        emissive: '#ffc475',
-        emissiveIntensity: 1.5,
-      }),
       crtScreen: new THREE.MeshStandardMaterial({
         color: '#0b1418',
         emissive: '#4f86a8',
@@ -265,26 +249,6 @@ function CeilingFan({ mats, animate }: { mats: ReturnType<typeof useRoomMaterial
   );
 }
 
-export const LAMP_Y = 2.05;
-
-function PendantLamp({ mats }: { mats: ReturnType<typeof useRoomMaterials> }) {
-  const y = LAMP_Y;
-  return (
-    <group position={[0, y, 0]}>
-      <Box p={[0, (ROOM.height - y) / 2, 0]} s={[0.008, ROOM.height - y, 0.008]} m={mats.plastic} receive={false} />
-      <mesh material={mats.enamel} position={[0, 0.0, 0]}>
-        <coneGeometry args={[0.3, 0.2, 24, 1, true]} />
-      </mesh>
-      <mesh material={mats.shadeInner} position={[0, -0.001, 0]}>
-        <coneGeometry args={[0.298, 0.198, 24, 1, true]} />
-      </mesh>
-      <mesh material={mats.bulb} position={[0, -0.06, 0]}>
-        <sphereGeometry args={[0.045, 12, 10]} />
-      </mesh>
-    </group>
-  );
-}
-
 function Shrine({ mats }: { mats: ReturnType<typeof useRoomMaterials> }) {
   const z = ROOM.minZ + 0.14;
   return (
@@ -415,7 +379,6 @@ export function Room({ animate, chairs = true, studio = false }: { animate: bool
       <Cabinet mats={mats} />
       <WallDecor mats={mats} />
       <CeilingFan mats={mats} animate={animate} />
-      <PendantLamp mats={mats} />
       {chairGroup}
     </group>
   );

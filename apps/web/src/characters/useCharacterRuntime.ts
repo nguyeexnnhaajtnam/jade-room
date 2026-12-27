@@ -86,7 +86,7 @@ export function useCharacterRuntime(
       }
     }
     for (const m of materials) {
-      const next = damp(m.opacity, blocked ? 0.38 : 1, 8, dt);
+      const next = damp(m.opacity, blocked ? 0.08 : 1, 8, dt);
       m.opacity = next > 0.995 ? 1 : next;
       const transparent = m.opacity < 1;
       if (m.transparent !== transparent) {

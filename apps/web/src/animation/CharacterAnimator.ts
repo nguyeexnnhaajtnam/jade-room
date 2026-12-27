@@ -75,6 +75,10 @@ export class CharacterAnimator {
     return this.state.current;
   }
 
+  get currentTime(): number {
+    return this.active?.time ?? 0;
+  }
+
   play(name: AnimationName): void {
     if (!this.actions.has(name)) {
       if (import.meta.env?.DEV) console.info(`[animation] clip "${name}" unavailable for ${this.root.name}`);

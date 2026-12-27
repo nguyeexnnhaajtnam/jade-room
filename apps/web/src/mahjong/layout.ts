@@ -25,8 +25,9 @@ export const WALL_TILES = WALL_STACKS * 8;
 /** Exposed melds and bonus tiles lie face up between the hand and the wall. */
 export const MELD_Z = 0.322;
 export const DISCARD_COLS = 6;
-export const DISCARD_ROW_Z = [0.226, 0.182, 0.138, 0.096] as const;
-const DISCARD_SHIFT = -0.026; // pinwheel offset so neighbouring discard zones never overlap
+/** Set back from the wall so its owner sees every row over the two-high wall in first person. */
+export const DISCARD_ROW_Z = [0.1985, 0.158, 0.1175, 0.077] as const;
+const DISCARD_SHIFT = -0.037; // pinwheel offset so neighbouring discard zones never overlap
 // Pinwheel offset: with 18 stacks per side the corners of neighbouring walls must not overlap.
 const WALL_SHIFT = -0.021;
 

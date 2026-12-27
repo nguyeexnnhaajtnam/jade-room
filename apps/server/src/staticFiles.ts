@@ -2,6 +2,8 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
+import { pipeline } from 'node:stream';
+import { createGzip } from 'node:zlib';
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -20,6 +22,9 @@ const MIME: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
+
+/** Text formats only: images, audio and models are already compressed. */
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.svg']);
 
 /** `root` must be an absolute, normalised path. Never throws for any request URL. */
 export function serveStatic(root: string, req: IncomingMessage, res: ServerResponse) {
@@ -51,11 +56,16 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
     return;
   }
   const immutable = path.includes(`${sep}assets${sep}`);
+  const compressible = COMPRESSIBLE.has(extname(path));
+  const gzip = compressible && /\bgzip\b(?!\s*;\s*q=0(?:\.0*)?\s*(?:,|$))/i.test(String(req.headers['accept-encoding'] ?? ''));
   res.writeHead(200, {
     'content-type': MIME[extname(path)] ?? 'application/octet-stream',
     'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
     'x-content-type-options': 'nosniff',
+    ...(compressible ? { vary: 'accept-encoding' } : {}),
+    ...(gzip ? { 'content-encoding': 'gzip' } : {}),
   });
   if (req.method === 'HEAD') res.end();
+  else if (gzip) pipeline(createReadStream(path), createGzip(), res, () => {}); // a dropped connection is not an error
   else createReadStream(path).pipe(res);
 }

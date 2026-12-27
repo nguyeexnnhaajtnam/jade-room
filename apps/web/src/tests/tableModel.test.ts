@@ -142,13 +142,13 @@ describe('event → animation cues', () => {
 
 describe('tile faces', () => {
   it('names all 42 kinds in the rules-hkos encoding', () => {
-    expect(faceInfo(0).name).toBe('1 Characters');
-    expect(faceInfo(9).name).toBe('1 Dots');
-    expect(faceInfo(18).name).toBe('1 Bamboo');
+    expect(faceInfo(0).name).toBe('1 Vạn');
+    expect(faceInfo(9).name).toBe('1 Đồng');
+    expect(faceInfo(18).name).toBe('1 Sách');
     expect(faceInfo(27).chinese).toBe('東風');
-    expect(faceInfo(31).name).toBe('Red Dragon');
+    expect(faceInfo(31).name).toBe('Trung');
     expect(faceInfo(34).suit).toBe('flowers');
-    expect(faceInfo(41).name).toBe('Season 4 · Winter');
+    expect(faceInfo(41).name).toBe('Mùa 4 · Đông');
     expect(faceInfo(kindOf(143)).suit).toBe('seasons');
     expect(() => faceInfo(42)).toThrow();
   });

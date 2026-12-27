@@ -20,14 +20,13 @@ import type {
 import { gameEvents } from '../stores/events';
 import { useGameStore } from '../stores/gameStore';
 import { useInteractionStore } from '../stores/interactionStore';
-import { visualState } from '../stores/visualStore';
-import { handCenter, WALL_TILES, wallSlot } from '../mahjong/layout';
+import { DRAW_AFTER_DISCARD_MS, visualState } from '../stores/visualStore';
+import { handCenter } from '../mahjong/layout';
 import { cuesFor, type Cue } from './director';
 import { toTableModel } from './tableModel';
 
 const TOKEN_KEY = 'jade.session.v1';
 const NAME_KEY = 'jade.name.v1';
-const DISCARD_FLIGHT_MS = 900;
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'online' | 'offline' | 'replaced';
 
@@ -94,19 +93,37 @@ function call<T>(event: keyof ClientToServer, payload: unknown): Promise<Ack<T>>
   });
 }
 
+/** Draw cues wait for the previous discard to be seen; anything newer for that seat cancels them. */
+let drawsFrom = 0;
+const queuedDraws = new Map<number, number>();
+
+function cancelQueuedDraw(seat: number): void {
+  window.clearTimeout(queuedDraws.get(seat));
+  queuedDraws.delete(seat);
+}
+
 function playCues(cues: readonly Cue[]) {
   for (const c of cues) {
     switch (c.type) {
       case 'animate':
+        cancelQueuedDraw(c.seat);
+        if (c.clip === 'draw' && drawsFrom > performance.now()) break; // played by 'drawn' below
         gameEvents.emit({ type: 'animate', seat: c.seat, clip: c.clip });
         break;
       case 'drawn': {
-        const table = useGameStore.getState().table;
-        if (table.active) {
-          const index = c.replacement ? WALL_TILES - 1 - table.wallTailTaken : table.wallHeadTaken;
-          visualState.draws.set(c.seat, { startMs: performance.now(), from: wallSlot(index, table.wallBreak).position });
+        if (useGameStore.getState().table.active) visualState.draws.set(c.seat, { startMs: Math.max(performance.now(), drawsFrom) });
+        const wait = drawsFrom - performance.now();
+        if (wait <= 0) gameEvents.emit({ type: 'tileDrawn', seat: c.seat });
+        else {
+          queuedDraws.set(
+            c.seat,
+            window.setTimeout(() => {
+              queuedDraws.delete(c.seat);
+              gameEvents.emit({ type: 'animate', seat: c.seat, clip: 'draw' });
+              gameEvents.emit({ type: 'tileDrawn', seat: c.seat });
+            }, wait),
+          );
         }
-        gameEvents.emit({ type: 'tileDrawn', seat: c.seat });
         break;
       }
       case 'discarded': {
@@ -114,7 +131,9 @@ function playCues(cues: readonly Cue[]) {
         const own = c.seat === 0 ? visualState.handTransforms.get(c.tileId) : undefined;
         const from = own?.pos ?? handCenter(c.seat);
         const fromQuat = own?.quat ?? ([0, 0, 0, 1] as const);
-        visualState.addFlight({ tileId: c.tileId, from, fromQuat, startMs: performance.now(), durationMs: DISCARD_FLIGHT_MS });
+        visualState.addFlight({ tileId: c.tileId, from, fromQuat, startMs: performance.now() });
+        visualState.lastDiscardId = c.tileId;
+        drawsFrom = performance.now() + DRAW_AFTER_DISCARD_MS;
         gameEvents.emit({ type: 'tileDiscarded', seat: c.seat });
         break;
       }
@@ -133,7 +152,10 @@ export const useNetStore = create<NetState & NetActions>((set, get) => {
   const apply = (u: GameUpdate, live: boolean) => {
     const cur = get().update;
     if (cur && cur.matchId === u.matchId && u.version < cur.version) return; // reordered/stale delivery
-    if (!live) visualState.clear();
+    if (!live) {
+      visualState.clear();
+      for (const seat of [...queuedDraws.keys()]) cancelQueuedDraw(seat);
+    }
     if (live && u.view.viewer !== null) playCues(cuesFor(u.events, u.view.viewer));
     set({ update: u, clockOffset: u.serverTime - Date.now() });
     useGameStore.getState().setTable(toTableModel(u.view));

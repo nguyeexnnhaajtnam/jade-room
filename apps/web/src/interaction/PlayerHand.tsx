@@ -6,15 +6,15 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { setInstanceTRS, setKind, placementQuaternion } from '../mahjong/instancing';
+import { hideInstance, setInstanceTRS, setKind, placementQuaternion } from '../mahjong/instancing';
 import { HAND_Z, TABLE_TOP_Y, handSlot } from '../mahjong/layout';
 import { useInstancedTiles } from '../mahjong/TableTiles';
-import { drawTilePose } from '../mahjong/tileGrip';
 import { IVORY_CELL } from '../mahjong/tileArt';
 import { gameEvents } from '../stores/events';
 import { useGameStore } from '../stores/gameStore';
 import { useInteractionStore } from '../stores/interactionStore';
 import { visualState } from '../stores/visualStore';
+import { drawTilePose } from '../mahjong/drawTilePose';
 import { damp } from '../camera/cameraMath';
 import { discardSelected } from './actions';
 import { debugHandle } from '../app/debugHooks';
@@ -24,6 +24,9 @@ const CAPACITY = 15;
 const WHITE = new THREE.Color(1, 1, 1);
 const HOVER = new THREE.Color(1.16, 1.12, 0.98);
 const SELECTED = new THREE.Color(1.1, 1.3, 1.12);
+const CHOW_PREVIEW = new THREE.Color(1.45, 1.17, 0.58);
+/** The freshly drawn tile keeps a warm tint until the turn ends. */
+const DRAWN = new THREE.Color(1.22, 1.1, 0.74);
 
 interface Anim {
   pos: THREE.Vector3;
@@ -61,31 +64,33 @@ export function PlayerHand() {
     const dt = Math.min(rawDt, 0.1);
     const dbg = debugHandle();
     if (dbg) dbg.handScreen = [];
-    const { hoveredTileId, selectedTileId } = useInteractionStore.getState();
+    const { hoveredTileId, selectedTileId, chowPreviewIds } = useInteractionStore.getState();
     const separate = drawnTileId !== null && hand[hand.length - 1]?.id === drawnTileId;
     const now = performance.now();
     hand.forEach((tile, i) => {
       const slot = handSlot(PLAYER_SEAT, i, hand.length, separate);
       const selected = tile.id === selectedTileId;
       const hovered = tile.id === hoveredTileId;
+      const chow = chowPreviewIds.includes(tile.id);
       _target.set(...slot.position);
-      _target.y += selected ? 0.026 : hovered ? 0.006 : 0;
+      _target.y += chow ? 0.032 : selected ? 0.026 : hovered ? 0.006 : 0;
       _target.z += selected ? 0.006 : 0;
       placementQuaternion(slot, _q);
       if (selected) _q.multiply(_tilt.setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.12));
       let a = anims.current.get(tile.id);
       if (!a) {
-        // New tile (dealt or drawn) slides in from the wall side.
-        a = { pos: _target.clone().add(new THREE.Vector3(0, 0.05, -0.12)), quat: _q.clone() };
+        // New tile (dealt or drawn) is set down in place.
+        a = { pos: _target.clone().add(new THREE.Vector3(0, 0.02, 0)), quat: _q.clone() };
         anims.current.set(tile.id, a);
       }
       a.pos.set(damp(a.pos.x, _target.x, 14, dt), damp(a.pos.y, _target.y, 16, dt), damp(a.pos.z, _target.z, 14, dt));
       a.quat.slerp(_q, 1 - Math.exp(-14 * dt));
       _target.copy(a.pos);
       _q.copy(a.quat);
-      if (tile.id === drawnTileId) drawTilePose(PLAYER_SEAT, now, _target, _q);
-      setInstanceTRS(mesh, i, _target, _q);
-      mesh.setColorAt(i, selected ? SELECTED : hovered ? HOVER : WHITE);
+      const visible = tile.id !== drawnTileId || drawTilePose(PLAYER_SEAT, now, _target, _q);
+      if (!visible) hideInstance(mesh, i);
+      else setInstanceTRS(mesh, i, _target, _q);
+      mesh.setColorAt(i, chow ? CHOW_PREVIEW : selected ? SELECTED : hovered ? HOVER : tile.id === drawnTileId ? DRAWN : WHITE);
       visualState.handTransforms.set(tile.id, { pos: [_target.x, _target.y, _target.z], quat: [_q.x, _q.y, _q.z, _q.w] });
       if (dbg) {
         const p = _target.clone().project(camera);

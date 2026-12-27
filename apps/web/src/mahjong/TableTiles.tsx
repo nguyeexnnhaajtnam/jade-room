@@ -11,13 +11,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { Seat } from '@jade/shared';
 import { useGameStore } from '../stores/gameStore';
-import { flightProgress, visualState } from '../stores/visualStore';
+import { DISCARD_LAND_MS, dropHeight, ownDiscardProgress, visualState } from '../stores/visualStore';
+import { drawTilePose } from './drawTilePose';
 import { hideInstance, placementQuaternion, setInstance, setInstanceTRS, setKind } from './instancing';
 import { WALL_TILES, bonusSlot, discardSlot, faceDown, handSlot, meldSlot, wallSlot } from './layout';
 import { createInstancedTileGeometry } from './tileResources';
 import { useTileResources } from './TileResourcesContext';
 import { IVORY_CELL } from './tileArt';
-import { drawTilePose, tileGrip } from './tileGrip';
 
 const PLAYER_SEAT: Seat = 0;
 
@@ -83,29 +83,49 @@ export function OpponentHands() {
     const slot = handSlot(drawnSeat, hand.length - 1, hand.length, true);
     _pos.set(...slot.position);
     placementQuaternion(slot, _qa);
-    drawTilePose(drawnSeat, performance.now(), _pos, _qa);
-    setInstanceTRS(mesh, index, _pos, _qa);
+    if (drawTilePose(drawnSeat, performance.now(), _pos, _qa)) setInstanceTRS(mesh, index, _pos, _qa);
+    else hideInstance(mesh, index);
     mesh.instanceMatrix.needsUpdate = true;
   });
   useEffect(() => () => mesh.dispose(), [mesh]);
   return <primitive object={mesh} />;
 }
 
-const _from = new THREE.Vector3();
 const _to = new THREE.Vector3();
 const _pos = new THREE.Vector3();
 const _qa = new THREE.Quaternion();
 const _qb = new THREE.Quaternion();
-const _grip = new THREE.Vector3();
-const _gripQuat = new THREE.Quaternion();
+
+/** Just enough arc for the own discard to clear the wall. */
+const SLIDE_ARC = 0.05;
+
+interface DiscardEntry {
+  readonly tileId: number;
+  readonly kind: number;
+  readonly seat: Seat;
+  readonly index: number;
+}
+
+const WHITE = new THREE.Color(1, 1, 1);
+/** Tint range of the latest discard: it never fades fully back to plain ivory. */
+const LATEST_DIM = new THREE.Color(1.12, 1, 0.68);
+const LATEST_BRIGHT = new THREE.Color(2.7, 1.5, 0.08);
+const LATEST_PULSE_MS = 1100;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const _tint = new THREE.Color();
 
 export function DiscardTiles() {
   const { mesh, uvOffsets } = useInstancedTiles(WALL_TILES);
   const discards = useGameStore((s) => s.table.discards);
   const flying = useRef(new Set<number>());
+  const tinted = useRef(-1);
+
+  useMemo(() => {
+    for (let i = 0; i < WALL_TILES; i++) mesh.setColorAt(i, WHITE);
+  }, [mesh]);
 
   const entries = useMemo(() => {
-    const list: { tileId: number; kind: number; seat: Seat; index: number }[] = [];
+    const list: DiscardEntry[] = [];
     for (const seat of [0, 1, 2, 3] as Seat[]) discards[seat]!.forEach((t, index) => list.push({ tileId: t.id, kind: t.kind ?? IVORY_CELL, seat, index }));
     return list;
   }, [discards]);
@@ -122,8 +142,20 @@ export function DiscardTiles() {
   }, [mesh, uvOffsets, entries]);
 
   useFrame(() => {
-    if (flying.current.size === 0) return;
     const now = performance.now();
+    // The latest discard pulses gold once it has landed. Its index moves as other seats discard.
+    const lastId = visualState.lastDiscardId;
+    const latest = lastId === null || visualState.getFlight(lastId) ? -1 : entries.findIndex((e) => e.tileId === lastId);
+    if (latest !== -1 || tinted.current !== -1) {
+      if (tinted.current !== -1) mesh.setColorAt(tinted.current, WHITE);
+      if (latest !== -1) {
+        const k = reducedMotion.matches ? 1 : 0.5 - 0.5 * Math.cos((now / LATEST_PULSE_MS) * Math.PI * 2);
+        mesh.setColorAt(latest, _tint.lerpColors(LATEST_DIM, LATEST_BRIGHT, k));
+      }
+      tinted.current = latest;
+      mesh.instanceColor!.needsUpdate = true;
+    }
+    if (flying.current.size === 0) return;
     entries.forEach((e, i) => {
       if (!flying.current.has(e.tileId)) return;
       const f = visualState.getFlight(e.tileId);
@@ -133,31 +165,25 @@ export function DiscardTiles() {
         flying.current.delete(e.tileId);
         return;
       }
-      const k = flightProgress(f, now);
-      _from.set(...f.from);
-      _to.set(...slot.position);
-      _pos.lerpVectors(_from, _to, k);
-      _pos.y += Math.sin(Math.PI * k) * (e.seat === PLAYER_SEAT ? 0.07 : 0.05);
-      _qa.set(...f.fromQuat);
+      const elapsed = now - f.startMs;
       placementQuaternion(slot, _qb);
-      _qa.slerp(_qb, Math.min(1, k * 1.25));
-      if (tileGrip(e.seat, 'discard', _grip, _gripQuat)) {
-        const elapsed = now - f.startMs;
-        if (elapsed < 700) {
-          const pickup = THREE.MathUtils.smoothstep(elapsed, 160, 300);
-          _pos.set(...f.from).lerp(_grip, pickup);
-          _qa.set(...f.fromQuat).slerp(_gripQuat, pickup);
-        } else {
-          const release = THREE.MathUtils.smoothstep(elapsed, 700, f.durationMs);
-          _pos.lerpVectors(_grip, _to, release);
-          _qa.copy(_gripQuat).slerp(_qb, release);
-        }
+      _to.set(...slot.position);
+      let done: boolean;
+      if (e.seat === PLAYER_SEAT) {
+        const k = ownDiscardProgress(elapsed);
+        _pos.set(...f.from).lerp(_to, k);
+        _pos.y += Math.sin(Math.PI * k) * SLIDE_ARC;
+        setInstanceTRS(mesh, i, _pos, _qa.set(...f.fromQuat).slerp(_qb, k));
+        done = k === 1;
+      } else {
+        const height = dropHeight(elapsed, DISCARD_LAND_MS);
+        if (height === null) hideInstance(mesh, i);
+        else setInstanceTRS(mesh, i, _to.setY(_to.y + height), _qb);
+        done = height === 0;
       }
-      setInstanceTRS(mesh, i, _pos, _qa);
-      if (k >= 1) {
+      if (done) {
         visualState.endFlight(e.tileId);
         flying.current.delete(e.tileId);
-        setInstance(mesh, i, slot);
       }
     });
     // Tiles that left the discard pile mid-flight (claimed) stop flying.
